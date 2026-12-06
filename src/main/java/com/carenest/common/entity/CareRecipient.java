@@ -1,0 +1,236 @@
+package com.carenest.common.entity;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+/**
+ * Entity mapped to table {@code CareRecipients}.
+ */
+public class CareRecipient implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private int recipientId;
+    private Integer elderlyUserId;
+    private Integer guardianUserId;
+    /** Maps to column {@code is_dependent}. */
+    private boolean dependent;
+    private String linkStatus;
+    private String fullName;
+    private LocalDate dob;
+    private String gender;
+    private String chronicConditions;
+    private String allergies;
+    private String healthNotes;
+    private String address;
+    private double lat;
+    private double lng;
+    private String homePhone;
+    private String nearestHospitalName;
+    private String nearestHospitalPhone;
+    private String smartwatchDeviceCode;
+    private boolean safetyMonitoringEnabled;
+    private boolean activeMode;
+    private LocalTime quietHoursStart;
+    private LocalTime quietHoursEnd;
+    private LocalDateTime lastSafetyConfirmedAt;
+    /** Maps to column {@code is_blocked}. */
+    private boolean blocked;
+
+    public CareRecipient() {
+    }
+
+    public int getRecipientId() {
+        return recipientId;
+    }
+
+    public void setRecipientId(int recipientId) {
+        this.recipientId = recipientId;
+    }
+
+    public Integer getElderlyUserId() {
+        return elderlyUserId;
+    }
+
+    public void setElderlyUserId(Integer elderlyUserId) {
+        this.elderlyUserId = elderlyUserId;
+    }
+
+    public Integer getGuardianUserId() {
+        return guardianUserId;
+    }
+
+    public void setGuardianUserId(Integer guardianUserId) {
+        this.guardianUserId = guardianUserId;
+    }
+
+    public boolean isDependent() {
+        return dependent;
+    }
+
+    public void setDependent(boolean dependent) {
+        this.dependent = dependent;
+    }
+
+    public String getLinkStatus() {
+        return linkStatus;
+    }
+
+    public void setLinkStatus(String linkStatus) {
+        this.linkStatus = linkStatus;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public LocalDate getDob() {
+        return dob;
+    }
+
+    public void setDob(LocalDate dob) {
+        this.dob = dob;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public String getChronicConditions() {
+        return chronicConditions;
+    }
+
+    public void setChronicConditions(String chronicConditions) {
+        this.chronicConditions = chronicConditions;
+    }
+
+    public String getAllergies() {
+        return allergies;
+    }
+
+    public void setAllergies(String allergies) {
+        this.allergies = allergies;
+    }
+
+    public String getHealthNotes() {
+        return healthNotes;
+    }
+
+    public void setHealthNotes(String healthNotes) {
+        this.healthNotes = healthNotes;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public double getLat() {
+        return lat;
+    }
+
+    public void setLat(double lat) {
+        this.lat = lat;
+    }
+
+    public double getLng() {
+        return lng;
+    }
+
+    public void setLng(double lng) {
+        this.lng = lng;
+    }
+
+    public String getHomePhone() {
+        return homePhone;
+    }
+
+    public void setHomePhone(String homePhone) {
+        this.homePhone = homePhone;
+    }
+
+    public String getNearestHospitalName() {
+        return nearestHospitalName;
+    }
+
+    public void setNearestHospitalName(String nearestHospitalName) {
+        this.nearestHospitalName = nearestHospitalName;
+    }
+
+    public String getNearestHospitalPhone() {
+        return nearestHospitalPhone;
+    }
+
+    public void setNearestHospitalPhone(String nearestHospitalPhone) {
+        this.nearestHospitalPhone = nearestHospitalPhone;
+    }
+
+    public String getSmartwatchDeviceCode() {
+        return smartwatchDeviceCode;
+    }
+
+    public void setSmartwatchDeviceCode(String smartwatchDeviceCode) {
+        this.smartwatchDeviceCode = smartwatchDeviceCode;
+    }
+
+    public boolean isSafetyMonitoringEnabled() {
+        return safetyMonitoringEnabled;
+    }
+
+    public void setSafetyMonitoringEnabled(boolean safetyMonitoringEnabled) {
+        this.safetyMonitoringEnabled = safetyMonitoringEnabled;
+    }
+
+    public boolean isActiveMode() {
+        return activeMode;
+    }
+
+    public void setActiveMode(boolean activeMode) {
+        this.activeMode = activeMode;
+    }
+
+    public LocalTime getQuietHoursStart() {
+        return quietHoursStart;
+    }
+
+    public void setQuietHoursStart(LocalTime quietHoursStart) {
+        this.quietHoursStart = quietHoursStart;
+    }
+
+    public LocalTime getQuietHoursEnd() {
+        return quietHoursEnd;
+    }
+
+    public void setQuietHoursEnd(LocalTime quietHoursEnd) {
+        this.quietHoursEnd = quietHoursEnd;
+    }
+
+    public LocalDateTime getLastSafetyConfirmedAt() {
+        return lastSafetyConfirmedAt;
+    }
+
+    public void setLastSafetyConfirmedAt(LocalDateTime lastSafetyConfirmedAt) {
+        this.lastSafetyConfirmedAt = lastSafetyConfirmedAt;
+    }
+
+    public boolean isBlocked() {
+        return blocked;
+    }
+
+    public void setBlocked(boolean blocked) {
+        this.blocked = blocked;
+    }
+}

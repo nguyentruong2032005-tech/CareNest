@@ -1,0 +1,117 @@
+package com.carenest.common.entity;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+/**
+ * Entity mapped to table {@code Caregivers} (1-to-1 with {@code Users}).
+ */
+public class Caregiver implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private int caregiverId;
+    private String bio;
+    private int experienceYears;
+    private String licenseNumber;
+    private LocalDate licenseExpiryDate;
+    private String baseAddress;
+    private double baseLat;
+    private double baseLng;
+    /** Maps to column {@code is_available}. */
+    private boolean available;
+    private BigDecimal ratingAvg;
+    private int totalReviews;
+
+    public Caregiver() {
+    }
+
+    public int getCaregiverId() {
+        return caregiverId;
+    }
+
+    public void setCaregiverId(int caregiverId) {
+        this.caregiverId = caregiverId;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
+
+    public int getExperienceYears() {
+        return experienceYears;
+    }
+
+    public void setExperienceYears(int experienceYears) {
+        this.experienceYears = experienceYears;
+    }
+
+    public String getLicenseNumber() {
+        return licenseNumber;
+    }
+
+    public void setLicenseNumber(String licenseNumber) {
+        this.licenseNumber = licenseNumber;
+    }
+
+    public LocalDate getLicenseExpiryDate() {
+        return licenseExpiryDate;
+    }
+
+    public void setLicenseExpiryDate(LocalDate licenseExpiryDate) {
+        this.licenseExpiryDate = licenseExpiryDate;
+    }
+
+    public String getBaseAddress() {
+        return baseAddress;
+    }
+
+    public void setBaseAddress(String baseAddress) {
+        this.baseAddress = baseAddress;
+    }
+
+    public double getBaseLat() {
+        return baseLat;
+    }
+
+    public void setBaseLat(double baseLat) {
+        this.baseLat = baseLat;
+    }
+
+    public double getBaseLng() {
+        return baseLng;
+    }
+
+    public void setBaseLng(double baseLng) {
+        this.baseLng = baseLng;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+
+    public BigDecimal getRatingAvg() {
+        return ratingAvg;
+    }
+
+    public void setRatingAvg(BigDecimal ratingAvg) {
+        this.ratingAvg = ratingAvg;
+    }
+
+    public int getTotalReviews() {
+        return totalReviews;
+    }
+
+    public void setTotalReviews(int totalReviews) {
+        this.totalReviews = totalReviews;
+    }
+}

@@ -1,0 +1,119 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <%@ include file="/WEB-INF/jspf/head.jspf" %>
+</head>
+<body class="min-h-screen flex flex-col ${sessionScope.easyMode ? 'easy-mode' : ''}">
+
+  <%@ include file="/WEB-INF/jspf/navbar.jspf" %>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
+    <div class="mb-6">
+      <h1 class="text-2xl font-extrabold text-slate-900">Quản lý hồ sơ cá nhân &amp; mật khẩu (UC-03)</h1>
+      <p class="text-sm text-slate-500">Cập nhật thông tin tài khoản và bảo mật đăng nhập của bạn.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Personal Info -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-id-card text-brand-600"></i> Thông tin cá nhân
+        </h2>
+
+        <c:if test="${not empty requestScope.profileError}">
+          <div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+            <c:out value="${requestScope.profileError}" />
+          </div>
+        </c:if>
+
+        <form action="${pageContext.request.contextPath}/profile" method="POST" class="space-y-4">
+          <input type="hidden" name="action" value="updateProfile" />
+          <div>
+            <label for="profName" class="block text-sm font-semibold text-slate-700 mb-1">Họ và tên</label>
+            <input id="profName" name="fullName" type="text" required
+                   value="<c:out value='${sessionScope.currentUser.fullName}' />"
+                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600" />
+          </div>
+          <div>
+            <label for="profPhone" class="block text-sm font-semibold text-slate-700 mb-1">Số điện thoại</label>
+            <input id="profPhone" name="phone" type="tel" required
+                   value="<c:out value='${sessionScope.currentUser.phone}' />"
+                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Email</label>
+            <input type="text" disabled
+                   value="<c:out value='${not empty sessionScope.currentUser.email ? sessionScope.currentUser.email : "Chưa cập nhật"}' />"
+                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-sm text-slate-500" />
+          </div>
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" name="easyMode" ${sessionScope.currentUser.easyMode ? 'checked' : ''}
+                   class="w-5 h-5 accent-brand-600 rounded" />
+            <span class="text-sm font-medium text-slate-700">Bật giao diện chữ lớn (Easy Mode)</span>
+          </label>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition">
+            Lưu thay đổi
+          </button>
+        </form>
+      </div>
+
+      <!-- Change Password -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-key text-brand-600"></i> Đổi mật khẩu
+        </h2>
+
+        <c:if test="${not empty requestScope.passwordError}">
+          <div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+            <c:out value="${requestScope.passwordError}" />
+          </div>
+        </c:if>
+
+        <form action="${pageContext.request.contextPath}/profile" method="POST" class="space-y-4">
+          <input type="hidden" name="action" value="changePassword" />
+          <div>
+            <label for="curPass" class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu hiện tại</label>
+            <div class="relative">
+              <input id="curPass" name="currentPassword" type="password" required
+                     class="w-full px-4 py-2.5 pr-24 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600" />
+              <button type="button" id="toggleCurPass" onclick="togglePassword('curPass', 'toggleCurPass')"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
+                <i class="fa-solid fa-eye"></i> <span>Hiện</span>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label for="profNewPass" class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu mới</label>
+            <div class="relative">
+              <input id="profNewPass" name="newPassword" type="password" required minlength="6"
+                     class="w-full px-4 py-2.5 pr-24 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600" />
+              <button type="button" id="toggleProfNewPass" onclick="togglePassword('profNewPass', 'toggleProfNewPass')"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
+                <i class="fa-solid fa-eye"></i> <span>Hiện</span>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label for="profConfPass" class="block text-sm font-semibold text-slate-700 mb-1">Xác nhận mật khẩu mới</label>
+            <div class="relative">
+              <input id="profConfPass" name="confirmPassword" type="password" required minlength="6"
+                     class="w-full px-4 py-2.5 pr-24 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600" />
+              <button type="button" id="toggleProfConfPass" onclick="togglePassword('profConfPass', 'toggleProfConfPass')"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
+                <i class="fa-solid fa-eye"></i> <span>Hiện</span>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold transition">
+            Cập nhật mật khẩu
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <%@ include file="/WEB-INF/jspf/footer.jspf" %>
+</body>
+</html>

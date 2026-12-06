@@ -1,0 +1,18 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<footer class="no-print bg-white border-t border-slate-200 mt-12">
+  <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+    <p>&copy; 2026 <strong class="text-slate-700">AnTâmCare</strong> — Hệ thống chăm sóc người cao tuổi tại nhà thông minh.</p>
+    <p>Hỗ trợ người dùng 50–75 tuổi &amp; gia đình • Kết nối điều dưỡng chuẩn SOP</p>
+  </div>
+</footer>
+
+<c:if test="${not empty sessionScope.flashSuccess}">
+  <div id="flashToast" class="no-print fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border bg-emerald-700 text-white border-emerald-500 text-sm font-medium transition-all duration-300">
+    <i class="fa-solid fa-circle-check"></i>
+    <span><c:out value="${sessionScope.flashSuccess}" /></span>
+  </div>
+  <c:remove var="flashSuccess" scope="session" />
+</c:if>
+
+<script src="${pageContext.request.contextPath}/assets/js/app.js"></script>

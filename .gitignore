@@ -9,3 +9,5 @@ nb-configuration.xml
 .vscode/
 .DS_Store
 src/main/resources/db.properties
+src/main/resources/mail.properties
+src/main/resources/sms.properties

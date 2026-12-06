@@ -1,0 +1,8 @@
+# Cau hinh TextBee Android SMS Gateway gui OTP qua SIM dien thoai Android cua ban
+# Huong dan: https://textbee.dev -> Dang nhap -> Cai app TextBee tren Android -> Tao API Key
+sms.textbee.baseUrl=https://api.textbee.dev
+sms.textbee.apiKey=nhap_textbee_api_key_cua_ban
+# Tuy chon: dien deviceId neu ket noi nhieu may Android (bo trong neu dung thiet bi mac dinh)
+sms.textbee.deviceId=
+# Tuy chon: 0 cho SIM 1, 1 cho SIM 2 (bo trong neu dung SIM mac dinh)
+sms.textbee.simSlotIndex=

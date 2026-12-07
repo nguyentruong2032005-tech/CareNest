@@ -44,7 +44,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 CREATE TABLE Users (
     user_id            INT            AUTO_INCREMENT PRIMARY KEY,
     phone              VARCHAR(20)    NOT NULL UNIQUE,
-    email              VARCHAR(100)   NULL UNIQUE,
+    email              VARCHAR(100)   NOT NULL UNIQUE,
     password_hash      VARCHAR(255)   NOT NULL,
     full_name          VARCHAR(100)   NOT NULL,
     role               VARCHAR(20)    NOT NULL,

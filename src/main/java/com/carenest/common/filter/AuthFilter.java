@@ -63,18 +63,25 @@ public class AuthFilter implements Filter {
                 : null;
 
         if (currentUser == null) {
-            Integer rememberedUserId = RememberMeUtil.getUserIdFromCookie(req);
-            if (rememberedUserId != null) {
+            RememberMeUtil.RememberToken rememberToken = RememberMeUtil.parseVerifiedCookie(req);
+            if (rememberToken != null) {
                 try {
-                    User rememberedUser = authDAO.findById(rememberedUserId);
-                    if (rememberedUser != null && !rememberedUser.isBlocked() && "ACTIVE".equals(rememberedUser.getStatus())) {
+                    User rememberedUser = authDAO.findById(rememberToken.userId());
+                    if (rememberedUser != null
+                            && !rememberedUser.isBlocked()
+                            && "ACTIVE".equals(rememberedUser.getStatus())
+                            && RememberMeUtil.matchesPasswordVersion(rememberToken, rememberedUser.getPasswordHash())) {
                         currentUser = UserSessionDTO.fromEntity(rememberedUser);
                         session = req.getSession(true);
                         session.setAttribute("currentUser", currentUser);
                         session.setAttribute("easyMode", currentUser.isEasyMode());
+                    } else {
+                        RememberMeUtil.clearCookie(req, res);
                     }
                 } catch (SQLException ignored) {
                 }
+            } else if (RememberMeUtil.hasCookie(req)) {
+                RememberMeUtil.clearCookie(req, res);
             }
         }
 
@@ -101,6 +108,7 @@ public class AuthFilter implements Filter {
                 if (session != null) {
                     session.invalidate();
                 }
+                RememberMeUtil.clearCookie(req, res);
                 res.sendRedirect(contextPath + "/login?error=blocked");
                 return;
             }

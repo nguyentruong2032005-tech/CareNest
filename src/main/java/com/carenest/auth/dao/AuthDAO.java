@@ -86,6 +86,21 @@ public class AuthDAO {
         }
     }
 
+    public boolean existsByEmailExcludingUser(String email, int excludeUserId) throws SQLException {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        String sql = "SELECT 1 FROM Users WHERE LOWER(email) = LOWER(?) AND user_id <> ? LIMIT 1";
+        try (Connection conn = DbContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            ps.setInt(2, excludeUserId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     public boolean isPhoneBlocked(String phone) throws SQLException {
         String sql = "SELECT 1 FROM Users WHERE phone = ? AND (is_blocked = 1 OR status = 'BLOCKED') LIMIT 1";
         try (Connection conn = DbContext.getConnection();
@@ -169,14 +184,15 @@ public class AuthDAO {
         }
     }
 
-    public void updateProfile(int userId, String fullName, String phone, boolean easyMode) throws SQLException {
-        String sql = "UPDATE Users SET full_name = ?, phone = ?, easy_mode = ? WHERE user_id = ?";
+    public void updateProfile(int userId, String fullName, String phone, String email, boolean easyMode) throws SQLException {
+        String sql = "UPDATE Users SET full_name = ?, phone = ?, email = ?, easy_mode = ? WHERE user_id = ?";
         try (Connection conn = DbContext.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, fullName.trim());
             ps.setString(2, normalizePhone(phone));
-            ps.setBoolean(3, easyMode);
-            ps.setInt(4, userId);
+            ps.setString(3, email.trim());
+            ps.setBoolean(4, easyMode);
+            ps.setInt(5, userId);
             ps.executeUpdate();
         }
     }

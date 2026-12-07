@@ -5,8 +5,8 @@ function togglePassword(inputId, buttonId) {
     const isPassword = input.type === 'password';
     input.type = isPassword ? 'text' : 'password';
     btn.innerHTML = isPassword
-        ? '<i class="fa-solid fa-eye-slash"></i> <span>Ẩn</span>'
-        : '<i class="fa-solid fa-eye"></i> <span>Hiện</span>';
+        ? '<i class="fa-solid fa-eye-slash"></i> <span>\u1EA8n</span>'
+        : '<i class="fa-solid fa-eye"></i> <span>Hi\u1EC7n</span>';
 }
 
 document.addEventListener('DOMContentLoaded', function () {

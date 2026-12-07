@@ -38,6 +38,19 @@
       </c:if>
     </div>
 
+    <c:if test="${empty sessionScope.currentUser.email}">
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-sm text-amber-900">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-envelope-circle-check text-amber-600 text-lg"></i>
+          <span>Tài khoản của bạn chưa có Email. Vui lòng cập nhật Email để sử dụng Đăng nhập OTP và Khôi phục mật khẩu.</span>
+        </div>
+        <a href="${pageContext.request.contextPath}/profile"
+           class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition">
+          Cập nhật Email ngay
+        </a>
+      </div>
+    </c:if>
+
     <!-- Role Workspace Modules -->
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <c:if test="${sessionScope.currentUser.role == 'ELDERLY' or sessionScope.currentUser.role == 'FAMILY'}">

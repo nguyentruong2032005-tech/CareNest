@@ -1,6 +1,7 @@
 package com.carenest.auth.controller;
 
 import com.carenest.auth.dto.UserSessionDTO;
+import com.carenest.common.util.RememberMeUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -33,6 +34,7 @@ public class LogoutController extends HttpServlet {
         if (session != null) {
             session.invalidate();
         }
+        RememberMeUtil.clearCookie(request, response);
         response.sendRedirect(request.getContextPath() + "/login?msg=logged_out");
     }
 }

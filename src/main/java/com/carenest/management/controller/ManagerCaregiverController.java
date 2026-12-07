@@ -59,6 +59,11 @@ public class ManagerCaregiverController extends HttpServlet {
             user.setPasswordHash(PasswordUtil.hashPassword(request.getParameter("password")));
 
             Caregiver cg = new Caregiver();
+            cg.setGender(request.getParameter("gender"));
+            String ageStr = request.getParameter("age");
+            if (ageStr != null && !ageStr.isBlank()) {
+                cg.setAge(Integer.parseInt(ageStr));
+            }
             cg.setBio(request.getParameter("bio"));
             cg.setExperienceYears(Integer.parseInt(request.getParameter("experienceYears")));
             cg.setLicenseNumber(request.getParameter("licenseNumber"));

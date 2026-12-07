@@ -172,7 +172,7 @@ public class BookingDAO {
     }
 
     public void excludeAndAssignNewCaregiver(int bookingId, int oldCaregiverId, int newCaregiverId) throws SQLException {
-        String excludeSql = "INSERT IGNORE INTO BookingExcludedCaregivers (booking_id, caregiver_id, reason) VALUES (?, ?, 'CUSTOMER_CHANGED')";
+        String excludeSql = "INSERT IGNORE INTO BookingExcludedCaregivers (booking_id, caregiver_id, cancel_reason) VALUES (?, ?, 'CUSTOMER_CHANGED')";
         String updateSql = "UPDATE Bookings SET caregiver_id = ? WHERE booking_id = ?";
         try (Connection conn = DbContext.getConnection()) {
             conn.setAutoCommit(false);
@@ -267,5 +267,50 @@ public class BookingDAO {
         b.setPaymentStatus(rs.getString("payment_status"));
         b.setBookingStatus(rs.getString("booking_status"));
         return b;
+    }
+
+    public List<Map<String, Object>> getBookingsByUser(int userId) throws SQLException {
+        String sql = "SELECT b.booking_id, b.booking_code, b.booking_status, b.payment_method, b.payment_status, "
+                + "b.start_time, b.end_time, b.pickup_address, b.total_amount, "
+                + "s.service_name, u.full_name AS caregiver_name, u.phone AS caregiver_phone, "
+                + "c.rating_avg AS caregiver_rating, c.gender AS caregiver_gender, c.age AS caregiver_age, "
+                + "c.experience_years AS caregiver_exp, c.license_number AS caregiver_license, c.base_address AS caregiver_address "
+                + "FROM Bookings b "
+                + "JOIN Services s ON b.service_id = s.service_id "
+                + "LEFT JOIN Caregivers c ON b.caregiver_id = c.caregiver_id "
+                + "LEFT JOIN Users u ON c.caregiver_id = u.user_id "
+                + "WHERE b.creator_user_id = ? OR b.payer_user_id = ? "
+                + "ORDER BY b.created_at DESC";
+        List<Map<String, Object>> list = new ArrayList<>();
+        try (Connection conn = DbContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setInt(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Map<String, Object> row = new HashMap<>();
+                    row.put("bookingId", rs.getInt("booking_id"));
+                    row.put("bookingCode", rs.getString("booking_code"));
+                    row.put("bookingStatus", rs.getString("booking_status"));
+                    row.put("paymentMethod", rs.getString("payment_method"));
+                    row.put("paymentStatus", rs.getString("payment_status"));
+                    row.put("startTime", rs.getTimestamp("start_time").toLocalDateTime().toString().replace('T', ' '));
+                    row.put("endTime", rs.getTimestamp("end_time").toLocalDateTime().toString().replace('T', ' '));
+                    row.put("pickupAddress", rs.getString("pickup_address"));
+                    row.put("totalAmount", rs.getBigDecimal("total_amount"));
+                    row.put("serviceName", rs.getString("service_name"));
+                    row.put("caregiverName", rs.getString("caregiver_name"));
+                    row.put("caregiverPhone", rs.getString("caregiver_phone"));
+                    row.put("caregiverRating", rs.getDouble("caregiver_rating"));
+                    row.put("caregiverGender", rs.getString("caregiver_gender"));
+                    row.put("caregiverAge", rs.getObject("caregiver_age"));
+                    row.put("caregiverExp", rs.getObject("caregiver_exp"));
+                    row.put("caregiverLicense", rs.getString("caregiver_license"));
+                    row.put("caregiverAddress", rs.getString("caregiver_address"));
+                    list.add(row);
+                }
+            }
+        }
+        return list;
     }
 }

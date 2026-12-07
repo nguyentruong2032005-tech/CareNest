@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,9 +26,9 @@ public class CaregiverManagementDAO {
     public int createCaregiverAccount(User user, Caregiver caregiver, List<Integer> serviceIds) throws SQLException {
         String insertUserSql = "INSERT INTO Users (phone, email, password_hash, full_name, role, status) "
                 + "VALUES (?, ?, ?, ?, 'CAREGIVER', 'ACTIVE')";
-        String insertCaregiverSql = "INSERT INTO Caregivers (caregiver_id, bio, experience_years, license_number, "
+        String insertCaregiverSql = "INSERT INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, "
                 + "license_expiry_date, base_address, base_lat, base_lng, is_available) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)";
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)";
         String insertCsSql = "INSERT INTO CaregiverServices (caregiver_id, service_id) VALUES (?, ?)";
 
         try (Connection conn = DbContext.getConnection()) {
@@ -50,13 +51,19 @@ public class CaregiverManagementDAO {
 
                 try (PreparedStatement psCg = conn.prepareStatement(insertCaregiverSql)) {
                     psCg.setInt(1, userId);
-                    psCg.setString(2, caregiver.getBio());
-                    psCg.setInt(3, caregiver.getExperienceYears());
-                    psCg.setString(4, caregiver.getLicenseNumber());
-                    psCg.setDate(5, Date.valueOf(caregiver.getLicenseExpiryDate()));
-                    psCg.setString(6, caregiver.getBaseAddress());
-                    psCg.setDouble(7, caregiver.getBaseLat());
-                    psCg.setDouble(8, caregiver.getBaseLng());
+                    psCg.setString(2, caregiver.getGender());
+                    if (caregiver.getAge() != null) {
+                        psCg.setInt(3, caregiver.getAge());
+                    } else {
+                        psCg.setNull(3, Types.INTEGER);
+                    }
+                    psCg.setString(4, caregiver.getBio());
+                    psCg.setInt(5, caregiver.getExperienceYears());
+                    psCg.setString(6, caregiver.getLicenseNumber());
+                    psCg.setDate(7, Date.valueOf(caregiver.getLicenseExpiryDate()));
+                    psCg.setString(8, caregiver.getBaseAddress());
+                    psCg.setDouble(9, caregiver.getBaseLat());
+                    psCg.setDouble(10, caregiver.getBaseLng());
                     psCg.executeUpdate();
                 }
 

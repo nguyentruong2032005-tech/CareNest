@@ -145,4 +145,25 @@ public class ServiceDAO {
         s.setActive(rs.getBoolean("is_active"));
         return s;
     }
+
+    public int renameCategory(String oldName, String newName) throws SQLException {
+        String sql = "UPDATE Services SET service_type = ? WHERE service_type = ?";
+        try (Connection conn = DbContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, newName);
+            ps.setString(2, oldName);
+            return ps.executeUpdate();
+        }
+    }
+
+    public int countServicesByCategory(String category) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM Services WHERE service_type = ?";
+        try (Connection conn = DbContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, category);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
 }

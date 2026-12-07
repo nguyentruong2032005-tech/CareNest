@@ -46,16 +46,19 @@
 
       <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 grid sm:grid-cols-3 gap-4 text-sm">
         <div>
-          <span class="text-slate-500 block">Người đặt</span>
-          <span class="font-semibold text-slate-900">${currentUser.fullName}</span>
+          <label class="text-slate-500 block mb-1 font-medium">Họ và tên người đặt</label>
+          <input type="text" name="contactName" required value="${currentUser.fullName}"
+                 class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
         </div>
         <div>
-          <span class="text-slate-500 block">Số điện thoại</span>
-          <span class="font-semibold text-slate-900">${currentUser.phone}</span>
+          <label class="text-slate-500 block mb-1 font-medium">Số điện thoại</label>
+          <input type="text" name="contactPhone" required value="${currentUser.phone}"
+                 class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
         </div>
         <div>
-          <span class="text-slate-500 block">Email</span>
-          <span class="font-semibold text-slate-900">${currentUser.email}</span>
+          <label class="text-slate-500 block mb-1 font-medium">Email</label>
+          <input type="email" name="contactEmail" value="${currentUser.email}"
+                 class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
         </div>
       </div>
 
@@ -96,11 +99,11 @@
 
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-1.5">Gói dịch vụ chăm sóc</label>
-          <select id="serviceSelect" name="serviceId" required
+          <select id="serviceSelect" name="serviceId" required onchange="updateBookingSummary()"
                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
             <option value="">-- Chọn dịch vụ --</option>
             <c:forEach var="s" items="${services}">
-              <option value="${s.serviceId}" data-type="${s.serviceType}">
+              <option value="${s.serviceId}" data-type="${s.serviceType}" data-price="${s.basePrice}" data-duration="${s.durationHours}">
                 ${s.serviceName} (${s.durationHours} giờ - ${s.basePrice} VNĐ)
               </option>
             </c:forEach>
@@ -108,26 +111,125 @@
         </div>
 
         <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Thời gian bắt đầu</label>
-          <input type="datetime-local" name="startTime" required
-                 class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Thời gian bắt đầu (Ngày &amp; Giờ)</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="date" id="startDateInput" required onchange="updateHourOptions(); syncStartTime();"
+                   class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
+            <select id="startHourInput" required onchange="syncStartTime()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+              <option value="">-- Chọn giờ --</option>
+            </select>
+          </div>
+          <input type="hidden" id="startTimeHidden" name="startTime" />
+        </div>
+
+        <div class="sm:col-span-2 rounded-2xl bg-brand-50 border border-brand-200 px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-brand-700 block">Tổng tiền thanh toán</span>
+            <span id="summaryDuration" class="text-xs text-slate-600">Vui lòng chọn gói dịch vụ</span>
+          </div>
+          <div id="summaryTotalAmount" class="text-xl font-extrabold text-brand-700">0 VNĐ</div>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-semibold text-slate-700 mb-2">Phương thức thanh toán</label>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-400">
+              <input type="radio" name="paymentMethod" value="PAY_LATER" checked class="text-brand-600 focus:ring-brand-500" />
+              <div>
+                <div class="text-sm font-semibold text-slate-900">Thanh toán sau</div>
+                <div class="text-xs text-slate-500">Xác nhận đặt lịch ngay, thanh toán sau khi hoàn thành ca</div>
+              </div>
+            </label>
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-400">
+              <input type="radio" name="paymentMethod" value="PAY_NOW" class="text-brand-600 focus:ring-brand-500" />
+              <div>
+                <div class="text-sm font-semibold text-slate-900">Thanh toán VNPAY</div>
+                <div class="text-xs text-slate-500">Thanh toán trực tuyến qua cổng VNPAY</div>
+              </div>
+            </label>
+          </div>
         </div>
       </div>
 
       <div class="flex justify-end gap-3 pt-2">
-        <a href="${pageContext.request.contextPath}/dashboard"
+        <a href="${pageContext.request.contextPath}/"
            class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
           Quay lại
         </a>
         <button type="submit"
                 class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
-          <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Tìm Caregiver phù hợp
+          <i class="fa-solid fa-check-circle mr-1.5"></i> Xác nhận đặt lịch
         </button>
       </div>
     </form>
   </main>
 
   <script>
+    (function initStartDateTime() {
+      const dateInput = document.getElementById('startDateInput');
+      if (!dateInput) return;
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const todayStr = yyyy + '-' + mm + '-' + dd;
+      dateInput.min = todayStr;
+      dateInput.value = todayStr;
+      updateHourOptions();
+      syncStartTime();
+    })();
+
+    function updateHourOptions() {
+      const dateInput = document.getElementById('startDateInput');
+      const hourSelect = document.getElementById('startHourInput');
+      if (!dateInput || !hourSelect) return;
+
+      const now = new Date();
+      const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      const isToday = dateInput.value === todayStr;
+      const currentHour = now.getHours();
+      const prevVal = hourSelect.value;
+
+      hourSelect.innerHTML = '<option value="">-- Chọn giờ --</option>';
+      for (let h = 0; h < 24; h++) {
+        if (isToday && h <= currentHour) continue;
+        const hh = String(h).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = hh;
+        opt.textContent = hh + ':00';
+        hourSelect.appendChild(opt);
+      }
+      if (prevVal && Array.from(hourSelect.options).some(o => o.value === prevVal)) {
+        hourSelect.value = prevVal;
+      } else if (hourSelect.options.length > 1) {
+        hourSelect.selectedIndex = 1;
+      }
+      syncStartTime();
+    }
+
+    function syncStartTime() {
+      const dateVal = document.getElementById('startDateInput').value;
+      const hourVal = document.getElementById('startHourInput').value;
+      document.getElementById('startTimeHidden').value = (dateVal && hourVal) ? (dateVal + 'T' + hourVal + ':00') : '';
+    }
+
+    function updateBookingSummary() {
+      const select = document.getElementById('serviceSelect');
+      const opt = select.options[select.selectedIndex];
+      const totalEl = document.getElementById('summaryTotalAmount');
+      const durEl = document.getElementById('summaryDuration');
+      if (!opt || !opt.value) {
+        totalEl.textContent = '0 VNĐ';
+        durEl.textContent = 'Vui lòng chọn gói dịch vụ';
+        return;
+      }
+      const price = Number(opt.dataset.price || 0);
+      const duration = opt.dataset.duration || '0';
+      totalEl.textContent = price.toLocaleString('vi-VN') + ' VNĐ';
+      durEl.textContent = 'Thời lượng ca: ' + duration + ' giờ';
+    }
+
     function filterServices() {
       const type = document.getElementById('categoryFilter').value;
       const options = document.querySelectorAll('#serviceSelect option[data-type]');
@@ -135,6 +237,7 @@
         opt.style.display = (!type || opt.dataset.type === type) ? '' : 'none';
       });
       document.getElementById('serviceSelect').value = '';
+      updateBookingSummary();
     }
   </script>
   <%@ include file="/WEB-INF/jspf/footer.jspf" %>

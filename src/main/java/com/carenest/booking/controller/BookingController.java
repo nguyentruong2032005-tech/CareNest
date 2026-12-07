@@ -88,6 +88,11 @@ public class BookingController extends HttpServlet {
             throws SQLException, ServletException, IOException {
         int serviceId = Integer.parseInt(request.getParameter("serviceId"));
         LocalDateTime startTime = LocalDateTime.parse(request.getParameter("startTime"));
+        if (startTime.isBefore(LocalDateTime.now())) {
+            request.setAttribute("error", "Thời gian bắt đầu không thể ở trong quá khứ.");
+            doGet(request, response);
+            return;
+        }
 
         Service service = serviceDAO.getServiceById(serviceId);
         if (service == null) {
@@ -132,27 +137,35 @@ public class BookingController extends HttpServlet {
         b.setCaregiverId((Integer) assignedCg.get("caregiverId"));
         b.setStartTime(startTime);
         b.setEndTime(endTime);
-        b.setPickupAddress(recipient.getAddress());
+        String pickupAddress = request.getParameter("pickupAddress");
+        b.setPickupAddress(pickupAddress != null && !pickupAddress.isBlank() ? pickupAddress.trim() : recipient.getAddress());
         b.setPickupLat(recipient.getLat());
         b.setPickupLng(recipient.getLng());
         b.setTotalAmount(service.getBasePrice());
-        b.setPaymentMethod("PAY_NOW");
+        String paymentMethod = request.getParameter("paymentMethod");
+        if (!"PAY_NOW".equals(paymentMethod) && !"PAY_LATER".equals(paymentMethod)) {
+            paymentMethod = "PAY_LATER";
+        }
+        b.setPaymentMethod(paymentMethod);
 
         int bookingId = bookingDAO.createBooking(b);
         b.setBookingId(bookingId);
 
-        request.setAttribute("booking", b);
-        request.setAttribute("assignedCaregiver", assignedCg);
-        request.setAttribute("service", service);
-        request.getRequestDispatcher("/WEB-INF/views/customer/booking-confirm.jsp").forward(request, response);
+        if ("PAY_LATER".equals(paymentMethod)) {
+            bookingDAO.confirmPayLater(bookingId);
+            response.sendRedirect(request.getContextPath() + "/customer/appointments?confirmed=1&method=PAY_LATER");
+        } else {
+            response.sendRedirect(request.getContextPath() + "/payment/vnpay/create?bookingId=" + bookingId);
+        }
     }
 
     private void handleChangeCaregiver(HttpServletRequest request, HttpServletResponse response)
             throws SQLException, ServletException, IOException {
         int bookingId = Integer.parseInt(request.getParameter("bookingId"));
+        String from = request.getParameter("from");
         Booking b = bookingDAO.getBookingById(bookingId);
-        if (b == null || !"PENDING_PAYMENT".equals(b.getBookingStatus())) {
-            response.sendRedirect(request.getContextPath() + "/customer/booking");
+        if (b == null || (!"PENDING_PAYMENT".equals(b.getBookingStatus()) && !"CONFIRMED".equals(b.getBookingStatus()))) {
+            response.sendRedirect(request.getContextPath() + ("appointments".equals(from) ? "/customer/appointments" : "/customer/booking"));
             return;
         }
 
@@ -163,6 +176,10 @@ public class BookingController extends HttpServlet {
                 bookingId);
 
         if (newCg == null) {
+            if ("appointments".equals(from)) {
+                response.sendRedirect(request.getContextPath() + "/customer/appointments?noOtherCaregiver=1");
+                return;
+            }
             request.setAttribute("error", "Không còn Caregiver phù hợp khác trong khung giờ này.");
         } else {
             int newCgId = (Integer) newCg.get("caregiverId");
@@ -170,6 +187,10 @@ public class BookingController extends HttpServlet {
                 bookingDAO.excludeAndAssignNewCaregiver(bookingId, b.getCaregiverId(), newCgId);
             }
             b.setCaregiverId(newCgId);
+            if ("appointments".equals(from)) {
+                response.sendRedirect(request.getContextPath() + "/customer/appointments?caregiverChanged=1");
+                return;
+            }
             request.setAttribute("assignedCaregiver", newCg);
         }
 
@@ -181,9 +202,11 @@ public class BookingController extends HttpServlet {
     private void handleCancelBooking(HttpServletRequest request, HttpServletResponse response)
             throws SQLException, IOException {
         int bookingId = Integer.parseInt(request.getParameter("bookingId"));
+        String from = request.getParameter("from");
         String reason = request.getParameter("reason");
         boolean cancelled = bookingDAO.cancelBooking(bookingId, reason != null ? reason : "Customer cancelled");
-        response.sendRedirect(request.getContextPath() + "/customer/booking?cancelled=" + (cancelled ? "1" : "0"));
+        String target = "appointments".equals(from) ? "/customer/appointments" : "/customer/booking";
+        response.sendRedirect(request.getContextPath() + target + "?cancelled=" + (cancelled ? "1" : "0"));
     }
 
     private void handleConfirmCaregiver(HttpServletRequest request, HttpServletResponse response)

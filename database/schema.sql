@@ -135,6 +135,8 @@ CREATE TABLE EmergencyContacts (
 
 CREATE TABLE Caregivers (
     caregiver_id         INT            PRIMARY KEY,
+    gender               VARCHAR(10)    NULL,
+    age                  INT            NULL,
     bio                  VARCHAR(500)   NULL,
     experience_years     INT            NOT NULL DEFAULT 0,
     license_number       VARCHAR(50)    NOT NULL,
@@ -149,6 +151,10 @@ CREATE TABLE Caregivers (
     CONSTRAINT fk_caregiver_user
         FOREIGN KEY (caregiver_id) REFERENCES Users(user_id)
         ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT chk_caregiver_gender
+        CHECK (gender IN ('MALE', 'FEMALE', 'OTHER') OR gender IS NULL),
+    CONSTRAINT chk_caregiver_age
+        CHECK (age >= 18 OR age IS NULL),
     CONSTRAINT chk_caregiver_exp
         CHECK (experience_years >= 0),
     CONSTRAINT chk_caregiver_rating
@@ -169,7 +175,7 @@ CREATE TABLE Services (
     is_active            TINYINT(1)     NOT NULL DEFAULT 1,
 
     CONSTRAINT chk_service_type
-        CHECK (service_type IN ('HOME_CARE', 'MEDICAL_ESCORT')),
+        CHECK (CHAR_LENGTH(TRIM(service_type)) > 0),
     CONSTRAINT chk_service_price
         CHECK (base_price >= 0),
     CONSTRAINT chk_service_duration

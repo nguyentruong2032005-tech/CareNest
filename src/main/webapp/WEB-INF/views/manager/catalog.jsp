@@ -19,21 +19,66 @@
         <i class="fa-solid fa-circle-check mr-1.5"></i> Tạo danh mục mới thành công!
       </div>
     </c:if>
+    <c:if test="${param.catUpdated == '1'}">
+      <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 font-medium">
+        <i class="fa-solid fa-circle-check mr-1.5"></i> Cập nhật tên danh mục thành công!
+      </div>
+    </c:if>
+    <c:if test="${param.catDeleted == '1'}">
+      <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 font-medium">
+        <i class="fa-solid fa-circle-check mr-1.5"></i> Đã xóa danh mục!
+      </div>
+    </c:if>
+    <c:if test="${param.catInUse == '1'}">
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800 font-medium">
+        <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Không thể xóa danh mục đang có dịch vụ. Vui lòng chuyển hoặc xóa dịch vụ trước.
+      </div>
+    </c:if>
     <c:if test="${param.success == '1'}">
       <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 font-medium">
         <i class="fa-solid fa-circle-check mr-1.5"></i> Lưu dịch vụ thành công!
       </div>
     </c:if>
 
-    <!-- 1. Tạo Danh mục -->
+    <!-- 1. Quản lý Danh mục -->
     <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
       <h2 class="text-lg font-bold text-slate-900">1. Danh mục dịch vụ</h2>
-      <div class="flex flex-wrap gap-2">
-        <c:forEach var="cat" items="${categories}">
-          <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">
-            ${cat}
-          </span>
-        </c:forEach>
+      <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+            <tr>
+              <th class="px-4 py-2.5">Tên danh mục</th>
+              <th class="px-4 py-2.5 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <c:forEach var="cat" items="${categories}">
+              <tr>
+                <td class="px-4 py-2.5 font-semibold text-slate-800">
+                  <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="flex items-center gap-2">
+                    <input type="hidden" name="action" value="rename_category" />
+                    <input type="hidden" name="oldCategoryName" value="${cat}" />
+                    <input type="text" name="newCategoryName" value="${cat}" required
+                           class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-800 w-56" />
+                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-semibold">
+                      <i class="fa-solid fa-pen mr-1"></i> Lưu
+                    </button>
+                  </form>
+                </td>
+                <td class="px-4 py-2.5 text-right">
+                  <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="inline"
+                        onsubmit="return confirm('Xóa danh mục ${cat}?');">
+                    <input type="hidden" name="action" value="delete_category" />
+                    <input type="hidden" name="categoryName" value="${cat}" />
+                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-semibold">
+                      <i class="fa-solid fa-trash mr-1"></i> Xóa
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            </c:forEach>
+          </tbody>
+        </table>
       </div>
       <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="flex flex-wrap gap-3 items-end">
         <input type="hidden" name="action" value="create_category" />

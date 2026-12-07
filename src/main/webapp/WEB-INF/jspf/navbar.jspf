@@ -3,14 +3,7 @@
 <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
   <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
 
-    <c:choose>
-      <c:when test="${not empty sessionScope.currentUser}">
-        <a href="${pageContext.request.contextPath}${sessionScope.currentUser.dashboardPath}" class="flex items-center gap-2.5">
-      </c:when>
-      <c:otherwise>
-        <a href="${pageContext.request.contextPath}/home" class="flex items-center gap-2.5">
-      </c:otherwise>
-    </c:choose>
+    <a href="${pageContext.request.contextPath}/home" class="flex items-center gap-2.5">
       <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white flex items-center justify-center shadow-sm">
         <i class="fa-solid fa-heart-pulse text-lg"></i>
       </div>
@@ -27,15 +20,71 @@
              class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
             <i class="fa-solid fa-house-chimney mr-1"></i> Bảng điều khiển
           </a>
-          <c:if test="${sessionScope.currentUser.role == 'ELDERLY' or sessionScope.currentUser.role == 'FAMILY'}">
+          <c:if test="${sessionScope.currentUser.role == 'FAMILY' or sessionScope.currentUser.role == 'ELDERLY'}">
+            <a href="${pageContext.request.contextPath}/customer/appointments"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-calendar-check mr-1"></i> Lịch hẹn
+            </a>
             <a href="${pageContext.request.contextPath}/customer/booking"
                class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
               <i class="fa-solid fa-calendar-plus mr-1"></i> Đặt lịch
             </a>
+            <a href="${pageContext.request.contextPath}/customer/health"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-notes-medical mr-1"></i> Hồ sơ SK
+            </a>
+            <a href="${pageContext.request.contextPath}/customer/contacts"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-address-book mr-1"></i> Danh bạ SOS
+            </a>
+          </c:if>
+          <c:if test="${sessionScope.currentUser.role == 'ELDERLY'}">
+            <a href="${pageContext.request.contextPath}/elderly/smartwatch"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-heart-pulse mr-1"></i> Smartwatch
+            </a>
+            <a href="${pageContext.request.contextPath}/elderly/links"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-user-group mr-1"></i> Lời mời
+            </a>
+          </c:if>
+          <c:if test="${sessionScope.currentUser.role == 'CAREGIVER'}">
+            <a href="${pageContext.request.contextPath}/caregiver/shifts"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-clipboard-list mr-1"></i> Lịch trực &amp; Ca làm
+            </a>
+          </c:if>
+          <c:if test="${sessionScope.currentUser.role == 'STAFF'}">
+            <a href="${pageContext.request.contextPath}/staff/sos"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i> Cảnh báo SOS
+            </a>
+            <a href="${pageContext.request.contextPath}/staff/reviews"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-star-half-stroke mr-1"></i> Khiếu nại &amp; Đánh giá
+            </a>
+          </c:if>
+          <c:if test="${sessionScope.currentUser.role == 'MANAGER'}">
+            <a href="${pageContext.request.contextPath}/manager/reports"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-chart-line mr-1"></i> Báo cáo
+            </a>
+            <a href="${pageContext.request.contextPath}/manager/catalog"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-layer-group mr-1"></i> Dịch vụ &amp; SOP
+            </a>
+            <a href="${pageContext.request.contextPath}/manager/rules"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-sliders mr-1"></i> Cấu hình
+            </a>
+            <a href="${pageContext.request.contextPath}/manager/accounts"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-users-gear mr-1"></i> Nhân sự
+            </a>
           </c:if>
           <a href="${pageContext.request.contextPath}/profile"
              class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
-            <i class="fa-solid fa-user-gear mr-1"></i> Hồ sơ &amp; Mật khẩu
+            <i class="fa-solid fa-user-gear mr-1"></i> Tài khoản
           </a>
         </nav>
 
@@ -58,7 +107,7 @@
           <form action="${pageContext.request.contextPath}/logout" method="POST" class="inline">
             <button type="submit"
                     class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1.5"
-                    title="Đăng xuất (UC-02)">
+                    title="Đăng xuất">
               <i class="fa-solid fa-right-from-bracket"></i>
               <span class="hidden sm:inline">Đăng xuất</span>
             </button>

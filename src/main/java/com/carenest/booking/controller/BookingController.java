@@ -17,7 +17,7 @@ public class BookingController extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        // TODO: Load CareRecipient profiles & Services for Auto Care Triage, then forward to JSP
+        request.getRequestDispatcher("/WEB-INF/views/customer/booking.jsp").forward(request, response);
     }
 
     @Override

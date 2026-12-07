@@ -1,0 +1,90 @@
+package com.carenest.management.controller;
+
+import com.carenest.common.entity.Caregiver;
+import com.carenest.common.entity.User;
+import com.carenest.common.util.PasswordUtil;
+import com.carenest.management.dao.CaregiverManagementDAO;
+import com.carenest.management.dao.ServiceDAO;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Manager controller for creating Caregiver accounts and assigning supported services.
+ */
+@WebServlet(name = "ManagerCaregiverController", urlPatterns = {"/manager/caregivers"})
+public class ManagerCaregiverController extends HttpServlet {
+
+    private final CaregiverManagementDAO caregiverDAO = new CaregiverManagementDAO();
+    private final ServiceDAO serviceDAO = new ServiceDAO();
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        try {
+            request.setAttribute("caregivers", caregiverDAO.getAllCaregiversSummary());
+            request.setAttribute("services", serviceDAO.getAllActiveServices());
+            request.getRequestDispatcher("/WEB-INF/views/manager/accounts.jsp").forward(request, response);
+        } catch (SQLException e) {
+            throw new ServletException("Failed to load caregivers", e);
+        }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String action = request.getParameter("action");
+        try {
+            List<Integer> serviceIds = parseServiceIds(request.getParameterValues("serviceIds"));
+
+            if ("update_services".equals(action)) {
+                int caregiverId = Integer.parseInt(request.getParameter("caregiverId"));
+                caregiverDAO.updateCaregiverServices(caregiverId, serviceIds);
+                response.sendRedirect(request.getContextPath() + "/manager/caregivers?updated=1");
+                return;
+            }
+
+            User user = new User();
+            user.setFullName(request.getParameter("fullName"));
+            user.setPhone(request.getParameter("phone"));
+            user.setEmail(request.getParameter("email"));
+            user.setPasswordHash(PasswordUtil.hashPassword(request.getParameter("password")));
+
+            Caregiver cg = new Caregiver();
+            cg.setBio(request.getParameter("bio"));
+            cg.setExperienceYears(Integer.parseInt(request.getParameter("experienceYears")));
+            cg.setLicenseNumber(request.getParameter("licenseNumber"));
+            cg.setLicenseExpiryDate(LocalDate.parse(request.getParameter("licenseExpiryDate")));
+            cg.setBaseAddress(request.getParameter("baseAddress"));
+            String latStr = request.getParameter("baseLat");
+            String lngStr = request.getParameter("baseLng");
+            cg.setBaseLat(latStr != null && !latStr.isBlank() ? Double.parseDouble(latStr) : 10.762622);
+            cg.setBaseLng(lngStr != null && !lngStr.isBlank() ? Double.parseDouble(lngStr) : 106.660172);
+
+            caregiverDAO.createCaregiverAccount(user, cg, serviceIds);
+            response.sendRedirect(request.getContextPath() + "/manager/caregivers?created=1");
+        } catch (SQLException | IllegalArgumentException e) {
+            throw new ServletException("Failed to manage caregiver account", e);
+        }
+    }
+
+    private List<Integer> parseServiceIds(String[] rawIds) {
+        List<Integer> ids = new ArrayList<>();
+        if (rawIds != null) {
+            for (String s : rawIds) {
+                if (s != null && !s.isBlank()) {
+                    ids.add(Integer.parseInt(s.trim()));
+                }
+            }
+        }
+        return ids;
+    }
+}

@@ -9,22 +9,166 @@
   <%@ include file="/WEB-INF/jspf/navbar.jspf" %>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-extrabold text-slate-900">Dịch vụ, SOP &amp; Tiêu chí</h1>
-        <p class="text-sm text-slate-500">Quản lý danh mục gói dịch vụ, quy trình chuẩn SOP và tiêu chí đánh giá.</p>
-      </div>
-      <button type="button" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
-        <i class="fa-solid fa-plus mr-1"></i> Thêm dịch vụ
-      </button>
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900">Quản lý Danh mục &amp; Dịch vụ</h1>
+      <p class="text-sm text-slate-500">Manager tạo danh mục, tạo và chỉnh sửa dịch vụ (giá, thời gian làm, mô tả chi tiết).</p>
     </div>
 
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm text-center py-12 text-slate-500">
-      <p class="font-semibold text-slate-700">Danh mục dịch vụ đang được cập nhật</p>
-      <p class="text-sm mt-1">Thêm mới hoặc chỉnh sửa các gói dịch vụ chăm sóc tại nhà.</p>
+    <c:if test="${param.catSuccess == '1'}">
+      <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 font-medium">
+        <i class="fa-solid fa-circle-check mr-1.5"></i> Tạo danh mục mới thành công!
+      </div>
+    </c:if>
+    <c:if test="${param.success == '1'}">
+      <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 font-medium">
+        <i class="fa-solid fa-circle-check mr-1.5"></i> Lưu dịch vụ thành công!
+      </div>
+    </c:if>
+
+    <!-- 1. Tạo Danh mục -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900">1. Danh mục dịch vụ</h2>
+      <div class="flex flex-wrap gap-2">
+        <c:forEach var="cat" items="${categories}">
+          <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">
+            ${cat}
+          </span>
+        </c:forEach>
+      </div>
+      <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="flex flex-wrap gap-3 items-end">
+        <input type="hidden" name="action" value="create_category" />
+        <div class="flex-1 min-w-[240px]">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tên danh mục mới</label>
+          <input type="text" name="categoryName" required placeholder="VD: REHABILITATION"
+                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold">
+          <i class="fa-solid fa-folder-plus mr-1"></i> Tạo danh mục
+        </button>
+      </form>
+    </div>
+
+    <!-- 2. Tạo / Sửa Dịch vụ -->
+    <form id="serviceForm" action="${pageContext.request.contextPath}/manager/services" method="POST"
+          class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <input type="hidden" id="formAction" name="action" value="create" />
+      <input type="hidden" id="serviceIdInput" name="serviceId" value="" />
+      <div class="flex items-center justify-between">
+        <h2 id="formTitle" class="text-lg font-bold text-slate-900">2. Tạo dịch vụ mới</h2>
+        <button type="button" onclick="resetServiceForm()" id="cancelEditBtn" style="display:none;"
+                class="text-xs font-semibold text-slate-500 hover:text-slate-800">
+          Hủy chỉnh sửa
+        </button>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Danh mục</label>
+          <select id="serviceTypeInput" name="serviceType" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            <c:forEach var="cat" items="${categories}">
+              <option value="${cat}">${cat}</option>
+            </c:forEach>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tên dịch vụ</label>
+          <input id="serviceNameInput" type="text" name="serviceName" required
+                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Giá dịch vụ (VNĐ)</label>
+          <input id="basePriceInput" type="number" name="basePrice" min="0" step="1000" required
+                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Thời gian làm (giờ)</label>
+          <input id="durationInput" type="number" name="durationHours" min="1" required
+                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
+          <select id="isActiveInput" name="isActive" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            <option value="true">Đang hoạt động</option>
+            <option value="false">Tạm ngưng</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mô tả dịch vụ</label>
+          <textarea id="descriptionInput" name="description" rows="2" required
+                    placeholder="Mô tả chi tiết công việc, phạm vi chăm sóc..."
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="submit" id="submitBtn" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
+          <i class="fa-solid fa-plus mr-1"></i> Lưu dịch vụ
+        </button>
+      </div>
+    </form>
+
+    <!-- 3. Danh sách Dịch vụ -->
+    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+          <tr>
+            <th class="px-4 py-3">ID</th>
+            <th class="px-4 py-3">Danh mục</th>
+            <th class="px-4 py-3">Tên dịch vụ</th>
+            <th class="px-4 py-3">Mô tả</th>
+            <th class="px-4 py-3">Giá</th>
+            <th class="px-4 py-3">Thời gian</th>
+            <th class="px-4 py-3">Trạng thái</th>
+            <th class="px-4 py-3 text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <c:forEach var="s" items="${services}">
+            <tr>
+              <td class="px-4 py-3">${s.serviceId}</td>
+              <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-xs font-semibold">${s.serviceType}</span></td>
+              <td class="px-4 py-3 font-semibold text-slate-900">${s.serviceName}</td>
+              <td class="px-4 py-3 text-slate-600 max-w-xs truncate">${s.description}</td>
+              <td class="px-4 py-3 font-medium">${s.basePrice} VNĐ</td>
+              <td class="px-4 py-3">${s.durationHours} giờ</td>
+              <td class="px-4 py-3">${s.active ? 'Hoạt động' : 'Tạm ngưng'}</td>
+              <td class="px-4 py-3 text-right">
+                <button type="button"
+                        onclick="editService('${s.serviceId}', '${s.serviceType}', '${s.serviceName}', '${s.basePrice}', '${s.durationHours}', '${s.active}', '${s.description}')"
+                        class="text-brand-600 hover:text-brand-800 font-semibold text-xs">
+                  <i class="fa-solid fa-pen-to-square mr-1"></i> Sửa
+                </button>
+              </td>
+            </tr>
+          </c:forEach>
+        </tbody>
+      </table>
     </div>
   </main>
 
+  <script>
+    function editService(id, type, name, price, duration, active, desc) {
+      document.getElementById('formAction').value = 'update';
+      document.getElementById('serviceIdInput').value = id;
+      document.getElementById('serviceTypeInput').value = type;
+      document.getElementById('serviceNameInput').value = name;
+      document.getElementById('basePriceInput').value = price;
+      document.getElementById('durationInput').value = duration;
+      document.getElementById('isActiveInput').value = active;
+      document.getElementById('descriptionInput').value = desc;
+      document.getElementById('formTitle').innerText = 'Cập nhật dịch vụ #' + id;
+      document.getElementById('cancelEditBtn').style.display = 'inline';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetServiceForm() {
+      document.getElementById('serviceForm').reset();
+      document.getElementById('formAction').value = 'create';
+      document.getElementById('serviceIdInput').value = '';
+      document.getElementById('formTitle').innerText = '2. Tạo dịch vụ mới';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+  </script>
   <%@ include file="/WEB-INF/jspf/footer.jspf" %>
 </body>
 </html>

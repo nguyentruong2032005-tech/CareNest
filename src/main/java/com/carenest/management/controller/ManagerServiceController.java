@@ -1,0 +1,95 @@
+package com.carenest.management.controller;
+
+import com.carenest.common.entity.Service;
+import com.carenest.management.dao.ServiceDAO;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+/**
+ * Manager controller for managing service categories and services (price, duration, description).
+ */
+@WebServlet(name = "ManagerServiceController", urlPatterns = {"/manager/services"})
+public class ManagerServiceController extends HttpServlet {
+
+    private static final String ATTR_CUSTOM_CATEGORIES = "customServiceCategories";
+    private final ServiceDAO serviceDAO = new ServiceDAO();
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        try {
+            Set<String> categories = getAvailableCategories(request.getServletContext());
+            request.setAttribute("services", serviceDAO.getAllServices());
+            request.setAttribute("categories", categories);
+            request.getRequestDispatcher("/WEB-INF/views/manager/catalog.jsp").forward(request, response);
+        } catch (SQLException e) {
+            throw new ServletException("Failed to load services", e);
+        }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String action = request.getParameter("action");
+        try {
+            if ("create_category".equals(action)) {
+                String newCategory = request.getParameter("categoryName");
+                if (newCategory != null && !newCategory.isBlank()) {
+                    String normalized = newCategory.trim().toUpperCase().replaceAll("\\s+", "_");
+                    getCustomCategories(request.getServletContext()).add(normalized);
+                }
+                response.sendRedirect(request.getContextPath() + "/manager/services?catSuccess=1");
+                return;
+            }
+
+            Service s = new Service();
+            s.setServiceName(request.getParameter("serviceName"));
+            s.setServiceType(request.getParameter("serviceType"));
+            s.setDescription(request.getParameter("description"));
+            s.setBasePrice(new BigDecimal(request.getParameter("basePrice")));
+            s.setDurationHours(Integer.parseInt(request.getParameter("durationHours")));
+            s.setTargetConditions(request.getParameter("targetConditions"));
+            String feeStr = request.getParameter("lateCancelFeePct");
+            s.setLateCancelFeePct(feeStr != null && !feeStr.isBlank() ? Integer.parseInt(feeStr) : 20);
+            s.setActive(!"false".equals(request.getParameter("isActive")));
+
+            if ("update".equals(action)) {
+                s.setServiceId(Integer.parseInt(request.getParameter("serviceId")));
+                serviceDAO.updateService(s);
+            } else {
+                serviceDAO.createService(s);
+            }
+            response.sendRedirect(request.getContextPath() + "/manager/services?success=1");
+        } catch (SQLException | NumberFormatException e) {
+            throw new ServletException("Failed to save category/service", e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private Set<String> getCustomCategories(ServletContext ctx) {
+        Set<String> custom = (Set<String>) ctx.getAttribute(ATTR_CUSTOM_CATEGORIES);
+        if (custom == null) {
+            custom = new LinkedHashSet<>();
+            ctx.setAttribute(ATTR_CUSTOM_CATEGORIES, custom);
+        }
+        return custom;
+    }
+
+    private Set<String> getAvailableCategories(ServletContext ctx) throws SQLException {
+        Set<String> categories = new LinkedHashSet<>();
+        categories.add("HOME_CARE");
+        categories.add("MEDICAL_ESCORT");
+        categories.addAll(serviceDAO.getDistinctCategories());
+        categories.addAll(getCustomCategories(ctx));
+        return categories;
+    }
+}

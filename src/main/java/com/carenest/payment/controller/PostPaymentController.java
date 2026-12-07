@@ -1,0 +1,62 @@
+package com.carenest.payment.controller;
+
+import com.carenest.auth.dto.UserSessionDTO;
+import com.carenest.booking.dao.BookingDAO;
+import com.carenest.common.entity.Booking;
+import com.carenest.common.entity.Payment;
+import com.carenest.payment.dao.PaymentDAO;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.sql.SQLException;
+
+/**
+ * Handles post-service payment (Pay Later) via Cash or VNPAY Sandbox.
+ */
+@WebServlet(name = "PostPaymentController", urlPatterns = {"/customer/booking/post-payment"})
+public class PostPaymentController extends HttpServlet {
+
+    private final BookingDAO bookingDAO = new BookingDAO();
+    private final PaymentDAO paymentDAO = new PaymentDAO();
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        UserSessionDTO user = request.getSession(false) != null
+                ? (UserSessionDTO) request.getSession(false).getAttribute("currentUser") : null;
+        if (user == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        try {
+            int bookingId = Integer.parseInt(request.getParameter("bookingId"));
+            String channel = request.getParameter("channel"); // CASH or VNPAY
+            Booking booking = bookingDAO.getBookingById(bookingId);
+            if (booking == null || !"PENDING_FINAL_PAYMENT".equals(booking.getBookingStatus())) {
+                response.sendRedirect(request.getContextPath() + "/customer/booking?error=invalid_state");
+                return;
+            }
+
+            if ("CASH".equalsIgnoreCase(channel)) {
+                String txnRef = "CASH-" + booking.getBookingCode() + "-" + System.currentTimeMillis();
+                Payment p = new Payment();
+                p.setBookingId(bookingId);
+                p.setPayerUserId(user.getUserId());
+                p.setGatewayTxnRef(txnRef);
+                p.setAmount(booking.getTotalAmount());
+                p.setChannel("CASH");
+                p.setStatus("PENDING");
+                paymentDAO.createPayment(p);
+                paymentDAO.markPaymentSuccess(txnRef, bookingId, booking.getTotalAmount(), "WAIT_REPORT");
+                response.sendRedirect(request.getContextPath() + "/customer/booking?payment=success&bookingId=" + bookingId);
+            } else {
+                response.sendRedirect(request.getContextPath() + "/payment/vnpay/create?bookingId=" + bookingId);
+            }
+        } catch (SQLException | NumberFormatException e) {
+            throw new ServletException("Failed to process post-service payment", e);
+        }
+    }
+}

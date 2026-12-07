@@ -1,0 +1,48 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <%@ include file="/WEB-INF/jspf/head.jspf" %>
+</head>
+<body class="min-h-screen flex flex-col ${sessionScope.easyMode ? 'easy-mode' : ''}">
+  <%@ include file="/WEB-INF/jspf/navbar.jspf" %>
+
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-8 space-y-6">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900">Chọn hình thức thanh toán</h1>
+      <p class="text-sm text-slate-500">Mã đặt lịch: <strong>${booking.bookingCode}</strong> — Tổng tiền: <strong class="text-brand-600">${booking.totalAmount} VNĐ</strong></p>
+    </div>
+
+    <form action="${pageContext.request.contextPath}/customer/booking" method="POST"
+          class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+      <input type="hidden" name="bookingId" value="${booking.bookingId}" />
+      <input type="hidden" name="action" value="choose_payment" />
+
+      <label class="flex items-start gap-3 p-4 rounded-2xl border border-slate-200 cursor-pointer hover:border-brand-500">
+        <input type="radio" name="paymentMethod" value="PAY_NOW" checked class="mt-1" />
+        <div>
+          <span class="font-bold text-slate-900 block">Thanh toán ngay qua VNPAY Sandbox (Pay Now)</span>
+          <span class="text-sm text-slate-500">Chuyển hướng sang cổng thanh toán VNPAY để hoàn tất ngay.</span>
+        </div>
+      </label>
+
+      <label class="flex items-start gap-3 p-4 rounded-2xl border border-slate-200 cursor-pointer hover:border-brand-500">
+        <input type="radio" name="paymentMethod" value="PAY_LATER" class="mt-1" />
+        <div>
+          <span class="font-bold text-slate-900 block">Thanh toán sau khi hoàn thành dịch vụ (Pay Later)</span>
+          <span class="text-sm text-slate-500">Bạn có thể hủy trước khi Caregiver bắt đầu ca, và thanh toán bằng tiền mặt hoặc VNPAY sau ca.</span>
+        </div>
+      </label>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+          Tiếp tục
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <%@ include file="/WEB-INF/jspf/footer.jspf" %>
+</body>
+</html>

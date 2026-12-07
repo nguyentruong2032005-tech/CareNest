@@ -153,7 +153,11 @@ public class BookingController extends HttpServlet {
 
         if ("PAY_LATER".equals(paymentMethod)) {
             bookingDAO.confirmPayLater(bookingId);
-            response.sendRedirect(request.getContextPath() + "/customer/appointments?confirmed=1&method=PAY_LATER");
+            Booking confirmedBooking = bookingDAO.getBookingById(bookingId);
+            request.setAttribute("booking", confirmedBooking);
+            request.setAttribute("service", service);
+            request.setAttribute("assignedCaregiver", assignedCg);
+            request.getRequestDispatcher("/WEB-INF/views/customer/booking-confirm.jsp").forward(request, response);
         } else {
             response.sendRedirect(request.getContextPath() + "/payment/vnpay/create?bookingId=" + bookingId);
         }
@@ -219,13 +223,16 @@ public class BookingController extends HttpServlet {
     }
 
     private void handleChoosePayment(HttpServletRequest request, HttpServletResponse response)
-            throws SQLException, IOException {
+            throws SQLException, ServletException, IOException {
         int bookingId = Integer.parseInt(request.getParameter("bookingId"));
         String method = request.getParameter("paymentMethod");
 
         if ("PAY_LATER".equals(method)) {
             bookingDAO.confirmPayLater(bookingId);
-            response.sendRedirect(request.getContextPath() + "/customer/booking?confirmed=1&method=PAY_LATER");
+            Booking b = bookingDAO.getBookingById(bookingId);
+            request.setAttribute("booking", b);
+            request.setAttribute("service", serviceDAO.getServiceById(b.getServiceId()));
+            request.getRequestDispatcher("/WEB-INF/views/customer/booking-detail.jsp").forward(request, response);
         } else {
             response.sendRedirect(request.getContextPath() + "/payment/vnpay/create?bookingId=" + bookingId);
         }

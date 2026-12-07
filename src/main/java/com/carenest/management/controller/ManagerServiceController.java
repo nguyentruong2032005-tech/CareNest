@@ -50,6 +50,32 @@ public class ManagerServiceController extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/manager/services?catSuccess=1");
                 return;
             }
+            if ("rename_category".equals(action)) {
+                String oldName = request.getParameter("oldCategoryName");
+                String newName = request.getParameter("newCategoryName");
+                if (oldName != null && newName != null && !newName.isBlank()) {
+                    String normalizedNew = newName.trim().toUpperCase().replaceAll("\\s+", "_");
+                    serviceDAO.renameCategory(oldName, normalizedNew);
+                    Set<String> custom = getCustomCategories(request.getServletContext());
+                    if (custom.remove(oldName)) {
+                        custom.add(normalizedNew);
+                    }
+                }
+                response.sendRedirect(request.getContextPath() + "/manager/services?catUpdated=1");
+                return;
+            }
+            if ("delete_category".equals(action)) {
+                String catName = request.getParameter("categoryName");
+                if (catName != null && !catName.isBlank()) {
+                    if (serviceDAO.countServicesByCategory(catName) > 0) {
+                        response.sendRedirect(request.getContextPath() + "/manager/services?catInUse=1");
+                        return;
+                    }
+                    getCustomCategories(request.getServletContext()).remove(catName);
+                }
+                response.sendRedirect(request.getContextPath() + "/manager/services?catDeleted=1");
+                return;
+            }
 
             Service s = new Service();
             s.setServiceName(request.getParameter("serviceName"));

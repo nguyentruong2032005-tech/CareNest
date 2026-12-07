@@ -55,7 +55,7 @@ public class VnpayReturnController extends HttpServlet {
                         ? "WAIT_REPORT"
                         : "CONFIRMED";
                 paymentDAO.markPaymentSuccess(txnRef, bookingId, paidAmount, nextStatus);
-                response.sendRedirect(request.getContextPath() + "/customer/booking?payment=success&bookingId=" + bookingId);
+                response.sendRedirect(request.getContextPath() + "/customer/appointments?payment=success&bookingId=" + bookingId);
             } else {
                 paymentDAO.markPaymentFailed(txnRef);
                 response.sendRedirect(request.getContextPath() + "/customer/booking?payment=failed&bookingId=" + bookingId);

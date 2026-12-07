@@ -12,6 +12,8 @@ public class Caregiver implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private int caregiverId;
+    private String gender;
+    private Integer age;
     private String bio;
     private int experienceYears;
     private String licenseNumber;
@@ -33,6 +35,22 @@ public class Caregiver implements Serializable {
 
     public void setCaregiverId(int caregiverId) {
         this.caregiverId = caregiverId;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public Integer getAge() {
+        return age;
+    }
+
+    public void setAge(Integer age) {
+        this.age = age;
     }
 
     public String getBio() {

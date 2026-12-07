@@ -1,0 +1,162 @@
+package com.carenest.shift.dto;
+
+import java.sql.Timestamp;
+
+/**
+ * Data transfer object representing a shift assigned to a caregiver.
+ */
+public class CaregiverShiftDTO {
+    private int bookingId;
+    private String bookingCode;
+    private String bookingStatus;
+    private String paymentMethod;
+    private String paymentStatus;
+    private String serviceName;
+    private Timestamp startTime;
+    private Timestamp endTime;
+    private String pickupAddress;
+    private String recipientName;
+    private String recipientGender;
+    private Integer recipientAge;
+    private String chronicConditions;
+    private String healthNotes;
+
+    public int getBookingId() {
+        return bookingId;
+    }
+
+    public void setBookingId(int bookingId) {
+        this.bookingId = bookingId;
+    }
+
+    public String getBookingCode() {
+        return bookingCode;
+    }
+
+    public void setBookingCode(String bookingCode) {
+        this.bookingCode = bookingCode;
+    }
+
+    public String getBookingStatus() {
+        return bookingStatus;
+    }
+
+    public void setBookingStatus(String bookingStatus) {
+        this.bookingStatus = bookingStatus;
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public String getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
+
+    public String getServiceName() {
+        return serviceName;
+    }
+
+    public void setServiceName(String serviceName) {
+        this.serviceName = serviceName;
+    }
+
+    public Timestamp getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(Timestamp startTime) {
+        this.startTime = startTime;
+    }
+
+    public Timestamp getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(Timestamp endTime) {
+        this.endTime = endTime;
+    }
+
+    public String getPickupAddress() {
+        return pickupAddress;
+    }
+
+    public void setPickupAddress(String pickupAddress) {
+        this.pickupAddress = pickupAddress;
+    }
+
+    public String getRecipientName() {
+        return recipientName;
+    }
+
+    public void setRecipientName(String recipientName) {
+        this.recipientName = recipientName;
+    }
+
+    public String getRecipientGender() {
+        return recipientGender;
+    }
+
+    public void setRecipientGender(String recipientGender) {
+        this.recipientGender = recipientGender;
+    }
+
+    public Integer getRecipientAge() {
+        return recipientAge;
+    }
+
+    public void setRecipientAge(Integer recipientAge) {
+        this.recipientAge = recipientAge;
+    }
+
+    public String getChronicConditions() {
+        return chronicConditions;
+    }
+
+    public void setChronicConditions(String chronicConditions) {
+        this.chronicConditions = chronicConditions;
+    }
+
+    public String getHealthNotes() {
+        return healthNotes;
+    }
+
+    public void setHealthNotes(String healthNotes) {
+        this.healthNotes = healthNotes;
+    }
+
+    /**
+     * Returns Vietnamese honorific + name + age, e.g. "Ông Nguyễn Văn Hùng (76t)".
+     */
+    public String getRecipientDisplay() {
+        String prefix = "";
+        if ("MALE".equalsIgnoreCase(recipientGender)) {
+            prefix = "Ông ";
+        } else if ("FEMALE".equalsIgnoreCase(recipientGender)) {
+            prefix = "Bà ";
+        }
+        String agePart = recipientAge != null ? " (" + recipientAge + "t)" : "";
+        return prefix + (recipientName != null ? recipientName : "Người cao tuổi") + agePart;
+    }
+
+    /**
+     * Returns payment label in Vietnamese.
+     */
+    public String getPaymentDisplay() {
+        if ("PAID".equalsIgnoreCase(paymentStatus)) {
+            return "Đã thanh toán";
+        }
+        if ("PAY_LATER".equalsIgnoreCase(paymentMethod)) {
+            return "Chưa thanh toán (Pay Later)";
+        }
+        return "Chưa thanh toán";
+    }
+}

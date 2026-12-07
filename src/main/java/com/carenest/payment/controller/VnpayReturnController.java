@@ -1,6 +1,7 @@
 package com.carenest.payment.controller;
 
 import com.carenest.booking.dao.BookingDAO;
+import com.carenest.management.dao.ServiceDAO;
 import com.carenest.common.entity.Booking;
 import com.carenest.payment.dao.PaymentDAO;
 import com.carenest.payment.service.VnpayConfig;
@@ -24,6 +25,7 @@ public class VnpayReturnController extends HttpServlet {
 
     private final PaymentDAO paymentDAO = new PaymentDAO();
     private final BookingDAO bookingDAO = new BookingDAO();
+    private final ServiceDAO serviceDAO = new ServiceDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -55,7 +57,13 @@ public class VnpayReturnController extends HttpServlet {
                         ? "WAIT_REPORT"
                         : "CONFIRMED";
                 paymentDAO.markPaymentSuccess(txnRef, bookingId, paidAmount, nextStatus);
-                response.sendRedirect(request.getContextPath() + "/customer/appointments?payment=success&bookingId=" + bookingId);
+                Booking updatedBooking = bookingDAO.getBookingById(bookingId);
+                request.setAttribute("booking", updatedBooking);
+                request.setAttribute("service", serviceDAO.getServiceById(updatedBooking.getServiceId()));
+                if (updatedBooking.getCaregiverId() != null) {
+                    request.setAttribute("assignedCaregiver", bookingDAO.getCaregiverInfoById(updatedBooking.getCaregiverId()));
+                }
+                request.getRequestDispatcher("/WEB-INF/views/customer/booking-confirm.jsp").forward(request, response);
             } else {
                 paymentDAO.markPaymentFailed(txnRef);
                 response.sendRedirect(request.getContextPath() + "/customer/booking?payment=failed&bookingId=" + bookingId);

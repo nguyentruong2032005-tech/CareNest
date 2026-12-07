@@ -66,13 +66,10 @@
           </button>
         </form>
 
-        <form action="${pageContext.request.contextPath}/customer/booking" method="POST">
-          <input type="hidden" name="bookingId" value="${booking.bookingId}" />
-          <input type="hidden" name="action" value="confirm_caregiver" />
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
-            Xác nhận &amp; Chọn thanh toán
-          </button>
-        </form>
+        <a href="${pageContext.request.contextPath}/customer/booking"
+           class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition inline-flex items-center gap-2">
+          <i class="fa-solid fa-arrow-left"></i> Quay lại
+        </a>
       </div>
     </div>
   </main>

@@ -137,6 +137,34 @@ public class BookingDAO {
         return null;
     }
 
+    public Map<String, Object> getCaregiverInfoById(int caregiverId) throws SQLException {
+        String sql = "SELECT u.user_id, u.full_name, u.phone, u.email, c.bio, c.experience_years, "
+                + "c.license_number, c.rating_avg, c.total_reviews "
+                + "FROM Caregivers c "
+                + "JOIN Users u ON c.caregiver_id = u.user_id "
+                + "WHERE c.caregiver_id = ?";
+        try (Connection conn = DbContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, caregiverId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Map<String, Object> cg = new HashMap<>();
+                    cg.put("caregiverId", rs.getInt("user_id"));
+                    cg.put("fullName", rs.getString("full_name"));
+                    cg.put("phone", rs.getString("phone"));
+                    cg.put("email", rs.getString("email"));
+                    cg.put("bio", rs.getString("bio"));
+                    cg.put("experienceYears", rs.getInt("experience_years"));
+                    cg.put("licenseNumber", rs.getString("license_number"));
+                    cg.put("ratingAvg", rs.getBigDecimal("rating_avg"));
+                    cg.put("totalReviews", rs.getInt("total_reviews"));
+                    return cg;
+                }
+            }
+        }
+        return null;
+    }
+
     public int createBooking(Booking b) throws SQLException {
         String sql = "INSERT INTO Bookings (booking_code, creator_user_id, payer_user_id, recipient_id, service_id, "
                 + "caregiver_id, start_time, end_time, pickup_address, pickup_lat, pickup_lng, "

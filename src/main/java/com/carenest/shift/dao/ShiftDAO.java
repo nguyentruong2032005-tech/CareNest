@@ -3,19 +3,76 @@ package com.carenest.shift.dao;
 import com.carenest.common.DbContext;
 import com.carenest.common.entity.PostShiftReport;
 import com.carenest.common.entity.Review;
+import com.carenest.shift.dto.CaregiverShiftDTO;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Data access object for Caregiver shift execution, Post-Shift Reports, and Customer Reviews.
  */
 public class ShiftDAO {
 
+    public List<CaregiverShiftDTO> getShiftsByCaregiverId(int caregiverId) throws SQLException {
+        String sql = "SELECT b.booking_id, b.booking_code, b.booking_status, b.payment_method, b.payment_status, "
+                + "b.start_time, b.end_time, b.pickup_address, s.service_name AS service_name, "
+                + "r.full_name AS recipient_name, r.gender AS recipient_gender, "
+                + "TIMESTAMPDIFF(YEAR, r.dob, CURDATE()) AS recipient_age, "
+                + "r.chronic_conditions, r.health_notes "
+                + "FROM Bookings b "
+                + "JOIN CareRecipients r ON b.recipient_id = r.recipient_id "
+                + "JOIN Services s ON b.service_id = s.service_id "
+                + "WHERE b.caregiver_id = ? "
+                + "ORDER BY b.start_time DESC";
+        List<CaregiverShiftDTO> list = new ArrayList<>();
+        try (Connection conn = DbContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, caregiverId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    CaregiverShiftDTO dto = new CaregiverShiftDTO();
+                    dto.setBookingId(rs.getInt("booking_id"));
+                    dto.setBookingCode(rs.getString("booking_code"));
+                    dto.setBookingStatus(rs.getString("booking_status"));
+                    dto.setPaymentMethod(rs.getString("payment_method"));
+                    dto.setPaymentStatus(rs.getString("payment_status"));
+                    dto.setServiceName(rs.getString("service_name"));
+                    dto.setStartTime(rs.getTimestamp("start_time"));
+                    dto.setEndTime(rs.getTimestamp("end_time"));
+                    dto.setPickupAddress(rs.getString("pickup_address"));
+                    dto.setRecipientName(rs.getString("recipient_name"));
+                    dto.setRecipientGender(rs.getString("recipient_gender"));
+                    int age = rs.getInt("recipient_age");
+                    dto.setRecipientAge(rs.wasNull() ? null : age);
+                    dto.setChronicConditions(rs.getString("chronic_conditions"));
+                    dto.setHealthNotes(rs.getString("health_notes"));
+                    list.add(dto);
+                }
+            }
+        }
+        return list;
+    }
+
+    public boolean cancelShiftByCaregiver(int bookingId, int caregiverId, String reason) throws SQLException {
+        String sql = "UPDATE Bookings SET booking_status = 'CANCELLED', cancel_reason = ?, cancelled_at = NOW() "
+                + "WHERE booking_id = ? AND caregiver_id = ? "
+                + "AND booking_status IN ('CONFIRMED', 'CHECKIN_PENDING_OVERRIDE', 'WAIT_REPLACEMENT_CONFIRM')";
+        try (Connection conn = DbContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, (reason != null && !reason.isBlank()) ? reason.trim() : "Caregiver yêu cầu hủy ca");
+            ps.setInt(2, bookingId);
+            ps.setInt(3, caregiverId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public boolean startService(int bookingId, int caregiverId) throws SQLException {
         String sql = "UPDATE Bookings SET booking_status = 'IN_PROGRESS', checkin_time = NOW() "
-                + "WHERE booking_id = ? AND caregiver_id = ? AND booking_status = 'CONFIRMED'";
+                + "WHERE booking_id = ? AND caregiver_id = ? "
+                + "AND booking_status IN ('CONFIRMED', 'CHECKIN_PENDING_OVERRIDE')";
         try (Connection conn = DbContext.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, bookingId);

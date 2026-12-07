@@ -34,10 +34,14 @@ public class CaregiverShiftController extends HttpServlet {
         try {
             if ("start".equals(action)) {
                 boolean ok = shiftDAO.startService(bookingId, user.getUserId());
-                response.sendRedirect(request.getContextPath() + "/caregiver/dashboard?started=" + (ok ? "1" : "0"));
+                response.sendRedirect(request.getContextPath() + "/caregiver/shifts?started=" + (ok ? "1" : "0"));
+            } else if ("cancel".equals(action)) {
+                String reason = request.getParameter("cancelReason");
+                boolean ok = shiftDAO.cancelShiftByCaregiver(bookingId, user.getUserId(), reason);
+                response.sendRedirect(request.getContextPath() + "/caregiver/shifts?cancelled=" + (ok ? "1" : "0"));
             } else if ("complete".equals(action)) {
                 String nextStatus = shiftDAO.completeService(bookingId, user.getUserId());
-                response.sendRedirect(request.getContextPath() + "/caregiver/dashboard?completed="
+                response.sendRedirect(request.getContextPath() + "/caregiver/shifts?completed="
                         + (nextStatus != null ? nextStatus : "error"));
             } else if ("submit_report".equals(action)) {
                 PostShiftReport report = new PostShiftReport();
@@ -54,9 +58,9 @@ public class CaregiverShiftController extends HttpServlet {
                 report.setHealthSummary(request.getParameter("healthSummary"));
                 report.setAbnormalTrend("true".equals(request.getParameter("hasAbnormalTrend")));
                 shiftDAO.submitPostShiftReport(report);
-                response.sendRedirect(request.getContextPath() + "/caregiver/dashboard?reported=1");
+                response.sendRedirect(request.getContextPath() + "/caregiver/shifts?reported=1");
             } else {
-                response.sendRedirect(request.getContextPath() + "/caregiver/dashboard");
+                response.sendRedirect(request.getContextPath() + "/caregiver/shifts");
             }
         } catch (SQLException | NumberFormatException e) {
             throw new ServletException("Failed to process shift action: " + action, e);

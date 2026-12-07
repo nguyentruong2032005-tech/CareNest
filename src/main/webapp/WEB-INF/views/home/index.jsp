@@ -28,10 +28,12 @@
                class="px-6 py-3.5 rounded-xl bg-white text-brand-800 font-bold hover:bg-teal-50 shadow-lg transition flex items-center gap-2">
               <i class="fa-solid fa-calendar-plus"></i> Đặt lịch chăm sóc ngay
             </a>
-            <a href="${pageContext.request.contextPath}/register"
-               class="px-5 py-3.5 rounded-xl bg-brand-700/80 hover:bg-brand-600 text-white font-semibold border border-teal-400/40 transition">
-              Đăng ký tài khoản miễn phí
-            </a>
+            <c:if test="${empty sessionScope.currentUser}">
+              <a href="${pageContext.request.contextPath}/register"
+                 class="px-5 py-3.5 rounded-xl bg-brand-700/80 hover:bg-brand-600 text-white font-semibold border border-teal-400/40 transition">
+                Đăng ký tài khoản miễn phí
+              </a>
+            </c:if>
           </div>
         </div>
 

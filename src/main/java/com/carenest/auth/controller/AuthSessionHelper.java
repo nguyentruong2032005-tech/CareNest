@@ -2,6 +2,7 @@ package com.carenest.auth.controller;
 
 import com.carenest.auth.dto.UserSessionDTO;
 import com.carenest.common.entity.User;
+import com.carenest.common.util.RememberMeUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -57,6 +58,7 @@ final class AuthSessionHelper {
         if (flashSuccess != null && !flashSuccess.isBlank()) {
             newSession.setAttribute("flashSuccess", flashSuccess);
         }
+        RememberMeUtil.setCookie(req, res, user.getUserId());
 
         String destination = (redirectTarget != null) ? redirectTarget : dto.getDashboardPath();
         res.sendRedirect(req.getContextPath() + destination);

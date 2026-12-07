@@ -3,6 +3,7 @@ package com.carenest.common.filter;
 import com.carenest.auth.dao.AuthDAO;
 import com.carenest.auth.dto.UserSessionDTO;
 import com.carenest.common.entity.User;
+import com.carenest.common.util.RememberMeUtil;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -56,6 +57,27 @@ public class AuthFilter implements Filter {
         String uri = req.getRequestURI();
         String path = uri.substring(contextPath.length());
 
+        HttpSession session = req.getSession(false);
+        UserSessionDTO currentUser = session != null
+                ? (UserSessionDTO) session.getAttribute("currentUser")
+                : null;
+
+        if (currentUser == null) {
+            Integer rememberedUserId = RememberMeUtil.getUserIdFromCookie(req);
+            if (rememberedUserId != null) {
+                try {
+                    User rememberedUser = authDAO.findById(rememberedUserId);
+                    if (rememberedUser != null && !rememberedUser.isBlocked() && "ACTIVE".equals(rememberedUser.getStatus())) {
+                        currentUser = UserSessionDTO.fromEntity(rememberedUser);
+                        session = req.getSession(true);
+                        session.setAttribute("currentUser", currentUser);
+                        session.setAttribute("easyMode", currentUser.isEasyMode());
+                    }
+                } catch (SQLException ignored) {
+                }
+            }
+        }
+
         if (isPublicPath(path)) {
             chain.doFilter(request, response);
             return;
@@ -65,11 +87,6 @@ public class AuthFilter implements Filter {
         res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
         res.setHeader("Pragma", "no-cache");
         res.setDateHeader("Expires", 0);
-
-        HttpSession session = req.getSession(false);
-        UserSessionDTO currentUser = session != null
-                ? (UserSessionDTO) session.getAttribute("currentUser")
-                : null;
 
         if (currentUser == null) {
             saveSafeRedirectTarget(req, path);

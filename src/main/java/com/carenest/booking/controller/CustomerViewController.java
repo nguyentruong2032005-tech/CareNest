@@ -11,7 +11,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 @WebServlet(name = "CustomerViewController", urlPatterns = {
-    "/customer/appointments", "/customer/health", "/customer/contacts"
+    "/customer/appointments", "/customer/health"
 })
 public class CustomerViewController extends HttpServlet {
 
@@ -37,7 +37,6 @@ public class CustomerViewController extends HttpServlet {
         String view = switch (path) {
             case "/customer/appointments" -> "/WEB-INF/views/customer/appointments.jsp";
             case "/customer/health" -> "/WEB-INF/views/customer/health.jsp";
-            case "/customer/contacts" -> "/WEB-INF/views/customer/contacts.jsp";
             default -> "/WEB-INF/views/common/dashboard.jsp";
         };
         request.getRequestDispatcher(view).forward(request, response);

@@ -15,6 +15,11 @@
         <h1 class="text-2xl font-extrabold text-slate-900">Quản lý Ca làm việc &amp; Báo cáo sau ca</h1>
         <p class="text-sm text-slate-500">Danh sách các ca chăm sóc được phân công riêng cho bạn theo booking.</p>
       </div>
+      <a href="${pageContext.request.contextPath}/caregiver/register-shifts"
+         class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition inline-flex items-center gap-2 self-start sm:self-auto">
+        <i class="fa-solid fa-calendar-plus"></i>
+        <span>Đăng ký ca &amp; Quản lý số ca</span>
+      </a>
     </div>
 
     <!-- Thông báo kết quả thao tác -->

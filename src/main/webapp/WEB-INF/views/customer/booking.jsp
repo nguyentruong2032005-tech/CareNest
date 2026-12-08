@@ -224,6 +224,13 @@
         durEl.textContent = 'Vui lòng chọn gói dịch vụ';
         return;
       }
+      const catSelect = document.getElementById('categoryFilter');
+      if (catSelect && opt.dataset.type && catSelect.value !== opt.dataset.type) {
+        catSelect.value = opt.dataset.type;
+        document.querySelectorAll('#serviceSelect option[data-type]').forEach(o => {
+          o.style.display = (o.dataset.type === opt.dataset.type) ? '' : 'none';
+        });
+      }
       const price = Number(opt.dataset.price || 0);
       const duration = opt.dataset.duration || '0';
       totalEl.textContent = price.toLocaleString('vi-VN') + ' VNĐ';

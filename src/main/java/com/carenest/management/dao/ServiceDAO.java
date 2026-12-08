@@ -109,6 +109,15 @@ public class ServiceDAO {
         }
     }
 
+    public boolean deleteService(int serviceId) throws SQLException {
+        String sql = "DELETE FROM Services WHERE service_id = ?";
+        try (Connection conn = DbContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, serviceId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     private void dropServiceTypeCheckConstraint() throws SQLException {
         try (Connection conn = DbContext.getConnection();
              Statement st = conn.createStatement()) {

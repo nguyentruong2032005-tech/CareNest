@@ -10,6 +10,9 @@ function togglePassword(inputId, buttonId) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+    if (document.body.classList.contains('easy-mode')) {
+        document.documentElement.classList.add('easy-mode-root');
+    }
     const toast = document.getElementById('flashToast');
     if (toast) {
         setTimeout(() => {

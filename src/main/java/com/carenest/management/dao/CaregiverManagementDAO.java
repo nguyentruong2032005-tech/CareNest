@@ -119,16 +119,115 @@ public class CaregiverManagementDAO {
         }
     }
 
+    public void updateCaregiverAccount(User user, Caregiver caregiver, List<Integer> serviceIds, boolean updatePassword)
+            throws SQLException {
+        String updateUserSql = updatePassword
+                ? "UPDATE Users SET full_name = ?, phone = ?, email = ?, password_hash = ? WHERE user_id = ?"
+                : "UPDATE Users SET full_name = ?, phone = ?, email = ? WHERE user_id = ?";
+        String updateCgSql = "UPDATE Caregivers SET gender = ?, age = ?, bio = ?, experience_years = ?, "
+                + "license_number = ?, license_expiry_date = ?, base_address = ? WHERE caregiver_id = ?";
+        String deleteCsSql = "DELETE FROM CaregiverServices WHERE caregiver_id = ?";
+        String insertCsSql = "INSERT INTO CaregiverServices (caregiver_id, service_id) VALUES (?, ?)";
+
+        try (Connection conn = DbContext.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                try (PreparedStatement psUser = conn.prepareStatement(updateUserSql)) {
+                    psUser.setString(1, user.getFullName());
+                    psUser.setString(2, user.getPhone());
+                    psUser.setString(3, user.getEmail());
+                    if (updatePassword) {
+                        psUser.setString(4, user.getPasswordHash());
+                        psUser.setInt(5, user.getUserId());
+                    } else {
+                        psUser.setInt(4, user.getUserId());
+                    }
+                    psUser.executeUpdate();
+                }
+
+                try (PreparedStatement psCg = conn.prepareStatement(updateCgSql)) {
+                    psCg.setString(1, caregiver.getGender());
+                    if (caregiver.getAge() != null) {
+                        psCg.setInt(2, caregiver.getAge());
+                    } else {
+                        psCg.setNull(2, Types.INTEGER);
+                    }
+                    psCg.setString(3, caregiver.getBio());
+                    psCg.setInt(4, caregiver.getExperienceYears());
+                    psCg.setString(5, caregiver.getLicenseNumber());
+                    psCg.setDate(6, Date.valueOf(caregiver.getLicenseExpiryDate()));
+                    psCg.setString(7, caregiver.getBaseAddress());
+                    psCg.setInt(8, user.getUserId());
+                    psCg.executeUpdate();
+                }
+
+                try (PreparedStatement psDel = conn.prepareStatement(deleteCsSql)) {
+                    psDel.setInt(1, user.getUserId());
+                    psDel.executeUpdate();
+                }
+
+                if (serviceIds != null && !serviceIds.isEmpty()) {
+                    try (PreparedStatement psIns = conn.prepareStatement(insertCsSql)) {
+                        for (Integer sid : serviceIds) {
+                            psIns.setInt(1, user.getUserId());
+                            psIns.setInt(2, sid);
+                            psIns.addBatch();
+                        }
+                        psIns.executeBatch();
+                    }
+                }
+                conn.commit();
+            } catch (SQLException ex) {
+                conn.rollback();
+                throw ex;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
+    public void deleteCaregiverAccount(int caregiverId) throws SQLException {
+        String delServicesSql = "DELETE FROM CaregiverServices WHERE caregiver_id = ?";
+        String delCaregiverSql = "DELETE FROM Caregivers WHERE caregiver_id = ?";
+        String delUserSql = "DELETE FROM Users WHERE user_id = ? AND role = 'CAREGIVER'";
+        try (Connection conn = DbContext.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                try (PreparedStatement ps1 = conn.prepareStatement(delServicesSql)) {
+                    ps1.setInt(1, caregiverId);
+                    ps1.executeUpdate();
+                }
+                try (PreparedStatement ps2 = conn.prepareStatement(delCaregiverSql)) {
+                    ps2.setInt(1, caregiverId);
+                    ps2.executeUpdate();
+                }
+                try (PreparedStatement ps3 = conn.prepareStatement(delUserSql)) {
+                    ps3.setInt(1, caregiverId);
+                    ps3.executeUpdate();
+                }
+                conn.commit();
+            } catch (SQLException ex) {
+                conn.rollback();
+                throw ex;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
     public List<Map<String, Object>> getAllCaregiversSummary() throws SQLException {
-        String sql = "SELECT u.user_id, u.full_name, u.phone, u.email, c.experience_years, c.license_number, "
+        String sql = "SELECT u.user_id, u.full_name, u.phone, u.email, c.gender, c.age, c.bio, "
+                + "c.experience_years, c.license_number, c.license_expiry_date, c.base_address, "
                 + "c.is_available, c.rating_avg, c.total_reviews, "
-                + "GROUP_CONCAT(s.service_name SEPARATOR ', ') AS services "
+                + "GROUP_CONCAT(s.service_name SEPARATOR ', ') AS services, "
+                + "GROUP_CONCAT(cs.service_id SEPARATOR ',') AS service_ids "
                 + "FROM Users u "
                 + "JOIN Caregivers c ON u.user_id = c.caregiver_id "
                 + "LEFT JOIN CaregiverServices cs ON c.caregiver_id = cs.caregiver_id "
                 + "LEFT JOIN Services s ON cs.service_id = s.service_id "
                 + "WHERE u.role = 'CAREGIVER' "
-                + "GROUP BY u.user_id, u.full_name, u.phone, u.email, c.experience_years, c.license_number, "
+                + "GROUP BY u.user_id, u.full_name, u.phone, u.email, c.gender, c.age, c.bio, "
+                + "c.experience_years, c.license_number, c.license_expiry_date, c.base_address, "
                 + "c.is_available, c.rating_avg, c.total_reviews "
                 + "ORDER BY u.user_id DESC";
         List<Map<String, Object>> list = new ArrayList<>();
@@ -141,12 +240,19 @@ public class CaregiverManagementDAO {
                 row.put("fullName", rs.getString("full_name"));
                 row.put("phone", rs.getString("phone"));
                 row.put("email", rs.getString("email"));
+                row.put("gender", rs.getString("gender"));
+                row.put("age", rs.getObject("age"));
+                row.put("bio", rs.getString("bio"));
                 row.put("experienceYears", rs.getInt("experience_years"));
                 row.put("licenseNumber", rs.getString("license_number"));
+                Date expiry = rs.getDate("license_expiry_date");
+                row.put("licenseExpiryDate", expiry != null ? expiry.toString() : "");
+                row.put("baseAddress", rs.getString("base_address"));
                 row.put("available", rs.getBoolean("is_available"));
                 row.put("ratingAvg", rs.getBigDecimal("rating_avg"));
                 row.put("totalReviews", rs.getInt("total_reviews"));
                 row.put("services", rs.getString("services"));
+                row.put("serviceIds", rs.getString("service_ids"));
                 list.add(row);
             }
         }

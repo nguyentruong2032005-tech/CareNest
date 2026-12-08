@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +44,17 @@ public class ManagerCaregiverController extends HttpServlet {
             throws ServletException, IOException {
         String action = request.getParameter("action");
         try {
+            if ("delete".equals(action)) {
+                int caregiverId = Integer.parseInt(request.getParameter("caregiverId"));
+                try {
+                    caregiverDAO.deleteCaregiverAccount(caregiverId);
+                    response.sendRedirect(request.getContextPath() + "/manager/caregivers?deleted=1");
+                } catch (SQLIntegrityConstraintViolationException ex) {
+                    response.sendRedirect(request.getContextPath() + "/manager/caregivers?deleteError=in_use");
+                }
+                return;
+            }
+
             List<Integer> serviceIds = parseServiceIds(request.getParameterValues("serviceIds"));
 
             if ("update_services".equals(action)) {
@@ -56,7 +68,11 @@ public class ManagerCaregiverController extends HttpServlet {
             user.setFullName(request.getParameter("fullName"));
             user.setPhone(request.getParameter("phone"));
             user.setEmail(request.getParameter("email"));
-            user.setPasswordHash(PasswordUtil.hashPassword(request.getParameter("password")));
+            String rawPassword = request.getParameter("password");
+            boolean hasPassword = rawPassword != null && !rawPassword.isBlank();
+            if (hasPassword) {
+                user.setPasswordHash(PasswordUtil.hashPassword(rawPassword));
+            }
 
             Caregiver cg = new Caregiver();
             cg.setGender(request.getParameter("gender"));
@@ -73,6 +89,13 @@ public class ManagerCaregiverController extends HttpServlet {
             String lngStr = request.getParameter("baseLng");
             cg.setBaseLat(latStr != null && !latStr.isBlank() ? Double.parseDouble(latStr) : 10.762622);
             cg.setBaseLng(lngStr != null && !lngStr.isBlank() ? Double.parseDouble(lngStr) : 106.660172);
+
+            if ("update".equals(action)) {
+                user.setUserId(Integer.parseInt(request.getParameter("caregiverId")));
+                caregiverDAO.updateCaregiverAccount(user, cg, serviceIds, hasPassword);
+                response.sendRedirect(request.getContextPath() + "/manager/caregivers?updated=1");
+                return;
+            }
 
             caregiverDAO.createCaregiverAccount(user, cg, serviceIds);
             response.sendRedirect(request.getContextPath() + "/manager/caregivers?created=1");

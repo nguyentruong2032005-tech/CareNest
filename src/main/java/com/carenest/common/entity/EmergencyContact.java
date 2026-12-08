@@ -11,6 +11,7 @@ public class EmergencyContact implements Serializable {
 
     private int contactId;
     private int recipientId;
+    private String recipientName;
     private String contactName;
     private String relationship;
     private String phone;
@@ -34,6 +35,14 @@ public class EmergencyContact implements Serializable {
 
     public void setRecipientId(int recipientId) {
         this.recipientId = recipientId;
+    }
+
+    public String getRecipientName() {
+        return recipientName;
+    }
+
+    public void setRecipientName(String recipientName) {
+        this.recipientName = recipientName;
     }
 
     public String getContactName() {

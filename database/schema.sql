@@ -23,6 +23,7 @@ DROP TABLE IF EXISTS Payments;
 DROP TABLE IF EXISTS BookingExcludedCaregivers;
 DROP TABLE IF EXISTS BookingCriteria;
 DROP TABLE IF EXISTS Bookings;
+DROP TABLE IF EXISTS CaregiverShiftRegistrations;
 DROP TABLE IF EXISTS CaregiverAvailabilities;
 DROP TABLE IF EXISTS CaregiverCriteria;
 DROP TABLE IF EXISTS CaregiverServices;
@@ -246,6 +247,26 @@ CREATE TABLE CaregiverAvailabilities (
         CHECK (day_of_week BETWEEN 1 AND 7),
     CONSTRAINT chk_avail_time
         CHECK (end_time > start_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE CaregiverShiftRegistrations (
+    registration_id  INT           AUTO_INCREMENT PRIMARY KEY,
+    caregiver_id     INT           NOT NULL,
+    work_date        DATE          NOT NULL,
+    shift_slot       VARCHAR(20)   NOT NULL,
+    start_time       TIME          NOT NULL,
+    end_time         TIME          NOT NULL,
+    status           VARCHAR(20)   NOT NULL DEFAULT 'REGISTERED',
+    note             VARCHAR(255)  NULL,
+    created_at       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_csr_caregiver
+        FOREIGN KEY (caregiver_id) REFERENCES Caregivers(caregiver_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT chk_csr_slot
+        CHECK (shift_slot IN ('MORNING', 'AFTERNOON', 'EVENING', 'NIGHT', 'CUSTOM')),
+    CONSTRAINT chk_csr_status
+        CHECK (status IN ('REGISTERED', 'CANCELLED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
@@ -551,6 +572,7 @@ CREATE INDEX idx_bookings_creator ON Bookings(creator_user_id, booking_status);
 CREATE INDEX idx_sos_escalation ON SOSAlerts(status, next_escalate_at);
 CREATE INDEX idx_noti_user_unread ON Notifications(user_id, is_read, created_at);
 CREATE INDEX idx_telemetry_recipient ON DeviceTelemetry(recipient_id, recorded_at);
+CREATE INDEX idx_csr_date_caregiver ON CaregiverShiftRegistrations(work_date, caregiver_id, status);
 
 -- ============================================================================
 -- DEFAULT SYSTEM RULES (UC-24 & UC-25)
@@ -571,4 +593,8 @@ INSERT INTO SystemRules (rule_key, rule_value, description) VALUES
 ('MAX_SYSTOLIC_BP',           '140',  'Nguong huyet ap tam thu cao bat thuong (mmHg)'),
 ('SOS_ELDERLY_TIMEOUT_SEC',   '300',  'Thoi gian cho Elderly xac nhan I am Okay truoc khi bao Family (giay)'),
 ('SOS_FAMILY_TIMEOUT_SEC',    '180',  'Thoi gian cho Family kiem tra truoc khi day len Staff (giay)'),
-('TREND_CONSECUTIVE_REPORTS', '3',    'So ca bao cao bat thuong lien tiep de canh bao xu huong suc khoe');
+('TREND_CONSECUTIVE_REPORTS',       '3',    'So ca bao cao bat thuong lien tiep de canh bao xu huong suc khoe'),
+('MAX_SHIFTS_PER_CAREGIVER_PER_DAY', '2',  'So ca lam viec toi da moi Caregiver trong 1 ngay'),
+('MAX_TOTAL_SHIFTS_PER_DAY',         '20', 'Tong so ca lam viec toi da toan he thong trong 1 ngay'),
+('ALLOW_ADVANCE_SHIFT_REGISTRATION', '1',  'Cho phep Caregiver dang ky ca truoc (1: Co, 0: Chi trong ngay)'),
+('MAX_ADVANCE_REGISTRATION_DAYS',    '7',  'So ngay toi da Caregiver duoc dang ky ca truoc (mac dinh 7 ngay)');

@@ -88,13 +88,22 @@
       </c:if>
 
       <c:if test="${sessionScope.currentUser.role == 'CAREGIVER'}">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+        <a href="${pageContext.request.contextPath}/caregiver/shifts"
+           class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand-500 hover:shadow-md transition block">
           <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg mb-3">
             <i class="fa-solid fa-clipboard-list"></i>
           </div>
           <h3 class="font-bold text-slate-900">Lịch trực, EVV &amp; SOP (UC-18..23)</h3>
-          <p class="text-xs text-slate-600 mt-1">Cập nhật lịch rảnh, Check-in GPS/OTP, thực hiện checklist và nộp báo cáo sau ca.</p>
-        </div>
+          <p class="text-xs text-slate-600 mt-1">Xem ca được giao, Check-in GPS/OTP, thực hiện checklist và nộp báo cáo sau ca.</p>
+        </a>
+        <a href="${pageContext.request.contextPath}/caregiver/register-shifts"
+           class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand-500 hover:shadow-md transition block">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg mb-3">
+            <i class="fa-solid fa-calendar-plus"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Đăng ký ca làm &amp; Quản lý số ca</h3>
+          <p class="text-xs text-slate-600 mt-1">Đăng ký ca trong ngày hoặc trước tối đa 1 tuần và theo dõi hạn mức ca mỗi ngày.</p>
+        </a>
       </c:if>
 
       <c:if test="${sessionScope.currentUser.role == 'STAFF'}">
@@ -108,13 +117,14 @@
       </c:if>
 
       <c:if test="${sessionScope.currentUser.role == 'MANAGER'}">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+        <a href="${pageContext.request.contextPath}/manager/shifts"
+           class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand-500 hover:shadow-md transition block">
           <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-lg mb-3">
-            <i class="fa-solid fa-sliders"></i>
+            <i class="fa-solid fa-calendar-days"></i>
           </div>
-          <h3 class="font-bold text-slate-900">Quản trị vận hành &amp; Báo cáo (UC-24..27)</h3>
-          <p class="text-xs text-slate-600 mt-1">Quản lý dịch vụ, quy tắc cảnh báo, tài khoản nhân sự &amp; xuất CSV quyết toán.</p>
-        </div>
+          <h3 class="font-bold text-slate-900">Quản lý số ca làm việc trong ngày</h3>
+          <p class="text-xs text-slate-600 mt-1">Cấu hình giới hạn ca/ngày, quyền đăng ký trước 1 tuần và theo dõi phân bổ ca.</p>
+        </a>
       </c:if>
 
       <a href="${pageContext.request.contextPath}/profile"

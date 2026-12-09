@@ -9,9 +9,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Data access for SOS contacts owned by a family member or care recipient. */
+/** Tầng truy cập database UC-06; các câu SQL giới hạn liên hệ theo chủ hồ sơ. */
 public class EmergencyContactDAO {
 
+    // Lấy danh bạ và tên hồ sơ người được chăm sóc để JSP hiển thị cùng nhau.
     public List<EmergencyContact> findAllForOwner(int userId, String role) throws SQLException {
         String ownerColumn = ownerColumn(role);
         String sql = "SELECT ec.*, cr.full_name AS recipient_name "
@@ -32,6 +33,7 @@ public class EmergencyContactDAO {
         return contacts;
     }
 
+    // Tìm một liên hệ theo ID và đảm bảo nó thuộc người dùng hiện tại.
     public EmergencyContact findByIdForOwner(int contactId, int userId, String role) throws SQLException {
         String ownerColumn = ownerColumn(role);
         String sql = "SELECT ec.*, cr.full_name AS recipient_name "
@@ -48,6 +50,7 @@ public class EmergencyContactDAO {
         }
     }
 
+    // Thêm liên hệ chỉ khi hồ sơ được chọn thuộc đúng tài khoản đang thao tác.
     public boolean create(EmergencyContact contact, int userId, String role) throws SQLException {
         String ownerColumn = ownerColumn(role);
         String sql = "INSERT INTO EmergencyContacts "
@@ -67,6 +70,7 @@ public class EmergencyContactDAO {
         }
     }
 
+    // Cập nhật liên hệ; kiểm tra quyền trên cả hồ sơ cũ lẫn hồ sơ mới được chọn.
     public boolean update(EmergencyContact contact, int userId, String role) throws SQLException {
         String ownerColumn = ownerColumn(role);
         String sql = "UPDATE EmergencyContacts ec "
@@ -92,6 +96,7 @@ public class EmergencyContactDAO {
         }
     }
 
+    // Xóa liên hệ nếu liên hệ đó nằm trong hồ sơ thuộc chủ tài khoản.
     public boolean delete(int contactId, int userId, String role) throws SQLException {
         String ownerColumn = ownerColumn(role);
         String sql = "DELETE ec FROM EmergencyContacts ec "
@@ -105,6 +110,7 @@ public class EmergencyContactDAO {
         }
     }
 
+    // Chọn cột chủ sở hữu từ vai trò đã cho phép, không lấy tên cột từ request.
     private String ownerColumn(String role) {
         if ("FAMILY".equalsIgnoreCase(role)) {
             return "guardian_user_id";
@@ -115,6 +121,7 @@ public class EmergencyContactDAO {
         throw new IllegalArgumentException("SOS contacts are only available to FAMILY and ELDERLY users.");
     }
 
+    // Chuyển dữ liệu một dòng SQL thành entity EmergencyContact.
     private EmergencyContact mapRow(ResultSet rs) throws SQLException {
         EmergencyContact contact = new EmergencyContact();
         contact.setContactId(rs.getInt("contact_id"));

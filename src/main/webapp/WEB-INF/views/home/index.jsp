@@ -68,6 +68,9 @@
       </div>
     </section>
 
+    <%-- Nút SOS chính giữa trang home; gọi tổng đài trực tiếp khi đã có hotline. --%>
+    <%@ include file="/WEB-INF/jspf/sos-call-button.jspf" %>
+
     <!-- 5-Step Smart Process -->
     <section id="process-section" class="max-w-7xl mx-auto px-4 py-14">
       <div class="text-center max-w-2xl mx-auto mb-10">

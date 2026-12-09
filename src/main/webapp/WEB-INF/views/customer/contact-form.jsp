@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%-- UC-06: form binding với EmergencyContactDTO; submit sẽ quay về Controller cùng URL. --%>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -27,6 +28,7 @@
       <div class="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"><c:out value="${formError}" /></div>
     </c:if>
 
+    <%-- formAction là create/update; Service sẽ kiểm tra dữ liệu và quyền trước khi DAO lưu. --%>
     <form action="${pageContext.request.contextPath}/customer/contacts" method="POST"
           class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
       <input type="hidden" name="action" value="${formAction}" />

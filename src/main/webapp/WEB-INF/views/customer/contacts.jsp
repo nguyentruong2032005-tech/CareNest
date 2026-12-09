@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%-- UC-06: hiển thị danh sách EmergencyContactDTO do EmergencyContactController cung cấp. --%>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -15,6 +16,7 @@
         <h1 class="text-2xl font-extrabold text-slate-900">Danh bạ khẩn cấp SOS</h1>
         <p class="text-sm text-slate-500">Quản lý những người cần liên hệ khi người thân cần hỗ trợ khẩn cấp.</p>
       </div>
+      <%-- Mở form tạo liên hệ; Controller nhờ Service lấy các hồ sơ được phép gắn liên hệ. --%>
       <a href="${pageContext.request.contextPath}/customer/contacts?action=new"
          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition inline-flex items-center gap-2">
         <i class="fa-solid fa-user-plus"></i> Thêm liên hệ SOS
@@ -49,6 +51,7 @@
         </c:when>
         <c:otherwise>
           <div class="space-y-4">
+            <%-- Mỗi dòng là một DTO liên hệ, kèm các thao tác sửa và xóa. --%>
             <c:forEach var="contact" items="${contacts}">
               <article class="rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1.5">

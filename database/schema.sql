@@ -87,6 +87,7 @@ CREATE TABLE CareRecipients (
     chronic_conditions         VARCHAR(255)   NULL,
     allergies                  VARCHAR(255)   NULL,
     health_notes               TEXT           NULL,
+    medical_examination_json   LONGTEXT       NULL,
     address                    VARCHAR(255)   NOT NULL,
     lat                        DECIMAL(10,7)  NOT NULL,
     lng                        DECIMAL(10,7)  NOT NULL,

@@ -3,6 +3,11 @@
    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
    xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
    version="6.0">
+    <!-- Hotline được cấu hình sau khi nhận số chính thức từ Trung tâm chăm sóc. -->
+    <context-param>
+        <param-name>careCenterPhone</param-name>
+        <param-value>0901000001</param-value>
+    </context-param>
     <welcome-file-list>
         <welcome-file>home</welcome-file>
     </welcome-file-list>

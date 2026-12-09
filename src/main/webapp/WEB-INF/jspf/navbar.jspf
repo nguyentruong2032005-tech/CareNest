@@ -44,6 +44,12 @@
               <i class="fa-solid fa-user-group mr-1"></i> Lời mời
             </a>
           </c:if>
+          <c:if test="${sessionScope.currentUser.role == 'FAMILY'}">
+            <a href="${pageContext.request.contextPath}/family/links"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-user-group mr-1"></i> Kết nối người thân
+            </a>
+          </c:if>
           <c:if test="${sessionScope.currentUser.role == 'CAREGIVER'}">
             <a href="${pageContext.request.contextPath}/caregiver/shifts"
                class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">

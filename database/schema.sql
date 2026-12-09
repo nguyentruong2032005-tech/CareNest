@@ -32,6 +32,7 @@ DROP TABLE IF EXISTS ServiceSOPSteps;
 DROP TABLE IF EXISTS Services;
 DROP TABLE IF EXISTS Caregivers;
 DROP TABLE IF EXISTS EmergencyContacts;
+DROP TABLE IF EXISTS FamilyLinkInvitations;
 DROP TABLE IF EXISTS CareRecipients;
 DROP TABLE IF EXISTS SystemRules;
 DROP TABLE IF EXISTS Users;
@@ -113,6 +114,24 @@ CREATE TABLE CareRecipients (
         CHECK (link_status IN ('NONE', 'PENDING', 'APPROVED', 'REJECTED')),
     CONSTRAINT chk_recipient_gender
         CHECK (gender IN ('MALE', 'FEMALE', 'OTHER') OR gender IS NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE FamilyLinkInvitations (
+    invitation_id  INT          AUTO_INCREMENT PRIMARY KEY,
+    family_user_id INT          NOT NULL,
+    elderly_user_id INT         NOT NULL,
+    status         VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
+    created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    responded_at   DATETIME     NULL,
+
+    CONSTRAINT fk_family_invitation_family
+        FOREIGN KEY (family_user_id) REFERENCES Users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_family_invitation_elderly
+        FOREIGN KEY (elderly_user_id) REFERENCES Users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT chk_family_invitation_status
+        CHECK (status IN ('PENDING', 'ACCEPTED', 'DECLINED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE EmergencyContacts (
@@ -573,6 +592,8 @@ CREATE INDEX idx_sos_escalation ON SOSAlerts(status, next_escalate_at);
 CREATE INDEX idx_noti_user_unread ON Notifications(user_id, is_read, created_at);
 CREATE INDEX idx_telemetry_recipient ON DeviceTelemetry(recipient_id, recorded_at);
 CREATE INDEX idx_csr_date_caregiver ON CaregiverShiftRegistrations(work_date, caregiver_id, status);
+CREATE INDEX idx_family_invitation_elderly_status ON FamilyLinkInvitations(elderly_user_id, status, created_at);
+CREATE INDEX idx_family_invitation_family ON FamilyLinkInvitations(family_user_id, created_at);
 
 -- ============================================================================
 -- DEFAULT SYSTEM RULES (UC-24 & UC-25)

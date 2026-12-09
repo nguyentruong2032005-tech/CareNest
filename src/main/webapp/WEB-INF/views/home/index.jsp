@@ -68,7 +68,7 @@
       </div>
     </section>
 
-    <%-- Nút SOS chính giữa trang home; gọi tổng đài trực tiếp khi đã có hotline. --%>
+    <%-- Nút gọi SOS cố định ở góc dưới bên trái. --%>
     <%@ include file="/WEB-INF/jspf/sos-call-button.jspf" %>
 
     <!-- 5-Step Smart Process -->

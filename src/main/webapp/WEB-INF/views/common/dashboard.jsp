@@ -51,7 +51,7 @@
       </div>
     </c:if>
 
-    <%-- Đặt cùng nút gọi SOS ở giữa dashboard để người dùng đã đăng nhập truy cập nhanh. --%>
+    <%-- Đặt cùng nút gọi SOS ở góc dưới bên trái trên dashboard. --%>
     <%@ include file="/WEB-INF/jspf/sos-call-button.jspf" %>
 
     <!-- Role Workspace Modules -->

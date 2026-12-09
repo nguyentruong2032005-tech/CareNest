@@ -31,8 +31,9 @@ DROP TABLE IF EXISTS Criteria;
 DROP TABLE IF EXISTS ServiceSOPSteps;
 DROP TABLE IF EXISTS Services;
 DROP TABLE IF EXISTS Caregivers;
-DROP TABLE IF EXISTS EmergencyContacts;
 DROP TABLE IF EXISTS FamilyLinkInvitations;
+DROP TABLE IF EXISTS HealthDailyNotes;
+DROP TABLE IF EXISTS HealthDailyLogs;
 DROP TABLE IF EXISTS CareRecipients;
 DROP TABLE IF EXISTS SystemRules;
 DROP TABLE IF EXISTS Users;
@@ -134,20 +135,46 @@ CREATE TABLE FamilyLinkInvitations (
         CHECK (status IN ('PENDING', 'ACCEPTED', 'DECLINED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE EmergencyContacts (
-    contact_id      INT           AUTO_INCREMENT PRIMARY KEY,
-    recipient_id    INT           NOT NULL,
-    contact_name    VARCHAR(100)  NOT NULL,
-    relationship    VARCHAR(50)   NULL,
-    phone           VARCHAR(20)   NOT NULL,
-    email           VARCHAR(100)  NULL,
-    priority_order  INT           NOT NULL DEFAULT 1,
+CREATE TABLE HealthDailyLogs (
+    log_id            INT          AUTO_INCREMENT PRIMARY KEY,
+    recipient_id      INT          NOT NULL,
+    logged_by_user_id INT          NOT NULL,
+    log_date          DATE         NOT NULL,
+    sleep_quality     VARCHAR(10)  NOT NULL,
+    appetite          VARCHAR(10)  NOT NULL,
+    activity_level    VARCHAR(10)  NOT NULL,
+    mood              VARCHAR(10)  NOT NULL,
+    symptoms          TEXT         NULL,
+    note              TEXT         NULL,
+    created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
-    CONSTRAINT fk_emergency_recipient
+    CONSTRAINT fk_health_daily_log_recipient
         FOREIGN KEY (recipient_id) REFERENCES CareRecipients(recipient_id)
         ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT chk_emergency_priority
-        CHECK (priority_order >= 1)
+    CONSTRAINT fk_health_daily_log_user
+        FOREIGN KEY (logged_by_user_id) REFERENCES Users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT uq_health_daily_log_recipient_date UNIQUE (recipient_id, log_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE HealthDailyNotes (
+    note_id             INT          AUTO_INCREMENT PRIMARY KEY,
+    recipient_id        INT          NOT NULL,
+    family_user_id      INT          NOT NULL,
+    note_date           DATE         NOT NULL,
+    note_text           VARCHAR(2000) NOT NULL,
+    visible_to_elderly  TINYINT(1)   NOT NULL DEFAULT 0,
+    created_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_health_daily_note_recipient
+        FOREIGN KEY (recipient_id) REFERENCES CareRecipients(recipient_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_health_daily_note_family
+        FOREIGN KEY (family_user_id) REFERENCES Users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT uq_health_daily_note_recipient_family_date UNIQUE (recipient_id, family_user_id, note_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================

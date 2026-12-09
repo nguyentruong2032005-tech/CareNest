@@ -67,6 +67,10 @@
                class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
               <i class="fa-solid fa-star-half-stroke mr-1"></i> Khiếu nại &amp; Đánh giá
             </a>
+            <a href="${pageContext.request.contextPath}/staff/incidents"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-circle-exclamation mr-1"></i> Xử lý sự cố
+            </a>
           </c:if>
           <c:if test="${sessionScope.currentUser.role == 'MANAGER'}">
             <a href="${pageContext.request.contextPath}/manager/reports"

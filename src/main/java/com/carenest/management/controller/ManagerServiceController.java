@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -74,6 +75,16 @@ public class ManagerServiceController extends HttpServlet {
                     getCustomCategories(request.getServletContext()).remove(catName);
                 }
                 response.sendRedirect(request.getContextPath() + "/manager/services?catDeleted=1");
+                return;
+            }
+            if ("delete".equals(action)) {
+                int serviceId = Integer.parseInt(request.getParameter("serviceId"));
+                try {
+                    serviceDAO.deleteService(serviceId);
+                    response.sendRedirect(request.getContextPath() + "/manager/services?deleted=1");
+                } catch (SQLIntegrityConstraintViolationException ex) {
+                    response.sendRedirect(request.getContextPath() + "/manager/services?deleteError=in_use");
+                }
                 return;
             }
 

@@ -39,7 +39,27 @@
         <i class="fa-solid fa-circle-check mr-1.5"></i> Lưu dịch vụ thành công!
       </div>
     </c:if>
+    <c:if test="${param.deleted == '1'}">
+      <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 font-medium">
+        <i class="fa-solid fa-circle-check mr-1.5"></i> Đã xóa dịch vụ thành công!
+      </div>
+    </c:if>
+    <c:if test="${param.deleteError == 'in_use'}">
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800 font-medium">
+        <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Không thể xóa dịch vụ đang có đơn đặt hoặc đã gán cho Caregiver. Bạn có thể chuyển trạng thái sang "Tạm ngưng".
+      </div>
+    </c:if>
 
+    <div class="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-2xl w-fit">
+      <button type="button" onclick="switchCatalogTab('categories', this)" class="cat-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-brand-700 shadow-sm">
+        <i class="fa-solid fa-folder-tree mr-1.5"></i> Danh mục
+      </button>
+      <button type="button" onclick="switchCatalogTab('services', this)" class="cat-tab px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900">
+        <i class="fa-solid fa-hand-holding-medical mr-1.5"></i> Dịch vụ
+      </button>
+    </div>
+
+    <div id="catalog-tab-categories" class="space-y-6">
     <!-- 1. Quản lý Danh mục -->
     <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
       <h2 class="text-lg font-bold text-slate-900">1. Danh mục dịch vụ</h2>
@@ -93,6 +113,9 @@
       </form>
     </div>
 
+    </div>
+
+    <div id="catalog-tab-services" class="hidden space-y-6">
     <!-- 2. Tạo / Sửa Dịch vụ -->
     <form id="serviceForm" action="${pageContext.request.contextPath}/manager/services" method="POST"
           class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
@@ -177,34 +200,130 @@
               <td class="px-4 py-3 font-medium">${s.basePrice} VNĐ</td>
               <td class="px-4 py-3">${s.durationHours} giờ</td>
               <td class="px-4 py-3">${s.active ? 'Hoạt động' : 'Tạm ngưng'}</td>
-              <td class="px-4 py-3 text-right">
+              <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
                 <button type="button"
-                        onclick="editService('${s.serviceId}', '${s.serviceType}', '${s.serviceName}', '${s.basePrice}', '${s.durationHours}', '${s.active}', '${s.description}')"
+                        data-id="${s.serviceId}"
+                        data-type="<c:out value='${s.serviceType}'/>"
+                        data-name="<c:out value='${s.serviceName}'/>"
+                        data-price="${s.basePrice}"
+                        data-duration="${s.durationHours}"
+                        data-active="${s.active}"
+                        data-desc="<c:out value='${s.description}'/>"
+                        onclick="editServiceFromBtn(this)"
                         class="text-brand-600 hover:text-brand-800 font-semibold text-xs">
                   <i class="fa-solid fa-pen-to-square mr-1"></i> Sửa
                 </button>
+                <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="inline"
+                      onsubmit="return confirm('Bạn có chắc muốn xóa dịch vụ này?');">
+                  <input type="hidden" name="action" value="delete" />
+                  <input type="hidden" name="serviceId" value="${s.serviceId}" />
+                  <button type="submit" class="text-red-600 hover:text-red-800 font-semibold text-xs">
+                    <i class="fa-solid fa-trash mr-1"></i> Xóa
+                  </button>
+                </form>
               </td>
             </tr>
           </c:forEach>
         </tbody>
       </table>
     </div>
+  </div>
   </main>
+  <script>
+    function switchCatalogTab(tab, btn) {
+      document.querySelectorAll('.cat-tab').forEach(b => {
+        b.className = 'cat-tab px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900';
+      });
+      btn.className = 'cat-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-brand-700 shadow-sm';
+      document.getElementById('catalog-tab-categories').classList.toggle('hidden', tab !== 'categories');
+      document.getElementById('catalog-tab-services').classList.toggle('hidden', tab !== 'services');
+    }
+  </script>
+
+  <!-- Modal Sửa Dịch vụ -->
+  <div id="editServiceModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+       onclick="if (event.target === this) closeEditServiceModal()">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="modalServiceTitle" class="text-lg font-bold text-slate-900">Chi tiết &amp; Cập nhật dịch vụ</h3>
+        <button type="button" onclick="closeEditServiceModal()" class="text-slate-400 hover:text-slate-700 text-lg px-2">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="editServiceModalForm" action="${pageContext.request.contextPath}/manager/services" method="POST" class="space-y-4">
+        <input type="hidden" name="action" value="update" />
+        <input type="hidden" id="modalServiceId" name="serviceId" value="" />
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Danh mục</label>
+            <select id="modalServiceType" name="serviceType" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <c:forEach var="cat" items="${categories}">
+                <option value="${cat}">${cat}</option>
+              </c:forEach>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên dịch vụ</label>
+            <input id="modalServiceName" type="text" name="serviceName" required
+                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Giá dịch vụ (VNĐ)</label>
+            <input id="modalBasePrice" type="number" name="basePrice" min="0" step="1000" required
+                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Thời gian làm (giờ)</label>
+            <input id="modalDuration" type="number" name="durationHours" min="1" required
+                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
+            <select id="modalIsActive" name="isActive" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="true">Đang hoạt động</option>
+              <option value="false">Tạm ngưng</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mô tả dịch vụ</label>
+            <textarea id="modalDescription" name="description" rows="3" required
+                      class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeEditServiceModal()"
+                  class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold">
+            Hủy
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Lưu cập nhật
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
-    function editService(id, type, name, price, duration, active, desc) {
-      document.getElementById('formAction').value = 'update';
-      document.getElementById('serviceIdInput').value = id;
-      document.getElementById('serviceTypeInput').value = type;
-      document.getElementById('serviceNameInput').value = name;
-      document.getElementById('basePriceInput').value = price;
-      document.getElementById('durationInput').value = duration;
-      document.getElementById('isActiveInput').value = active;
-      document.getElementById('descriptionInput').value = desc;
-      document.getElementById('formTitle').innerText = 'Cập nhật dịch vụ #' + id;
-      document.getElementById('cancelEditBtn').style.display = 'inline';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function editServiceFromBtn(btn) {
+      const d = btn.dataset;
+      document.getElementById('modalServiceId').value = d.id || '';
+      document.getElementById('modalServiceType').value = d.type || '';
+      document.getElementById('modalServiceName').value = d.name || '';
+      document.getElementById('modalBasePrice').value = d.price || '';
+      document.getElementById('modalDuration').value = d.duration || '';
+      document.getElementById('modalIsActive').value = d.active || 'true';
+      document.getElementById('modalDescription').value = d.desc || '';
+      document.getElementById('modalServiceTitle').innerText = 'Chi tiết & Cập nhật dịch vụ #' + d.id;
+      document.getElementById('editServiceModal').classList.remove('hidden');
     }
+
+    function closeEditServiceModal() {
+      document.getElementById('editServiceModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeEditServiceModal();
+    });
 
     function resetServiceForm() {
       document.getElementById('serviceForm').reset();

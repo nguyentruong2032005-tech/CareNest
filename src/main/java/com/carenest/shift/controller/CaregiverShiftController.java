@@ -37,7 +37,9 @@ public class CaregiverShiftController extends HttpServlet {
                 response.sendRedirect(request.getContextPath() + "/caregiver/shifts?started=" + (ok ? "1" : "0"));
             } else if ("claim".equals(action)) {
                 boolean ok = shiftDAO.claimFutureBooking(bookingId, user.getUserId());
-                response.sendRedirect(request.getContextPath() + "/caregiver/shifts" + (ok ? "?claimed=1" : "?claimError=conflict"));
+                response.sendRedirect(request.getContextPath() + (ok
+                        ? "/caregiver/health-profile?bookingId=" + bookingId + "&claimed=1"
+                        : "/caregiver/shifts?claimError=conflict"));
             } else if ("cancel".equals(action)) {
                 String reason = request.getParameter("cancelReason");
                 boolean ok = shiftDAO.cancelShiftByCaregiver(bookingId, user.getUserId(), reason);

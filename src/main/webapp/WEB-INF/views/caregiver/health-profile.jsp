@@ -12,8 +12,6 @@
       <a href="${pageContext.request.contextPath}/caregiver/shifts" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold">Quay lại ca làm</a>
     </div>
     <c:if test="${param.claimed == '1'}"><div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-emerald-800 font-medium">Nhận ca thành công. Đây là hồ sơ của người bệnh trong ca vừa được giao cho bạn.</div></c:if>
-    <c:if test="${param.note == 'saved'}"><div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-emerald-800">Đã lưu ghi chú ca chăm sóc.</div></c:if>
-    <c:if test="${param.note == 'invalid'}"><div class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-rose-800">Ghi chú không được để trống và tối đa 2.000 ký tự.</div></c:if>
 
     <section class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
       <h2 class="text-lg font-bold text-slate-900">Thông tin người bệnh</h2>
@@ -70,15 +68,6 @@
       </div></div>
     </section>
 
-    <section class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
-      <h2 class="text-lg font-bold text-slate-900">Ghi chú chăm sóc trong ca</h2>
-      <p class="text-sm text-slate-500 mt-1">Ghi chú chỉ dùng cho ca này. Sau khi kết thúc ca, điều dưỡng không thể xem hoặc sửa hồ sơ/ghi chú.</p>
-      <form method="post" action="${pageContext.request.contextPath}/caregiver/health-profile" class="mt-4 space-y-3">
-        <input type="hidden" name="bookingId" value="${bookingId}">
-        <textarea name="caregiverNote" maxlength="2000" required rows="4" class="w-full rounded-xl border border-slate-300 px-3 py-2.5" placeholder="Ví dụ: cần hỗ trợ khi di chuyển, nhắc uống thuốc sau bữa ăn"><c:out value="${caregiverNote}"/></textarea>
-        <div class="flex justify-end"><button class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i>Lưu ghi chú ca</button></div>
-      </form>
-    </section>
-  </main>
+</main>
 </body>
 </html>

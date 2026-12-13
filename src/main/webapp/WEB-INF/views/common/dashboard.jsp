@@ -1,6 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -27,15 +26,6 @@
           </c:if>
         </p>
       </div>
-
-      <c:if test="${sessionScope.currentUser.role == 'ELDERLY' or sessionScope.currentUser.role == 'FAMILY'}">
-        <div class="bg-white/15 rounded-2xl px-5 py-3 text-right">
-          <div class="text-xs text-teal-100">Số dư hoàn tiền (Credit)</div>
-          <div class="text-xl font-extrabold">
-            <fmt:formatNumber value="${sessionScope.currentUser.creditBalance}" type="number" groupingUsed="true" />đ
-          </div>
-        </div>
-      </c:if>
     </div>
 
     <c:if test="${empty sessionScope.currentUser.email}">
@@ -51,8 +41,10 @@
       </div>
     </c:if>
 
-    <%-- Đặt cùng nút gọi SOS ở góc dưới bên trái trên dashboard. --%>
-    <%@ include file="/WEB-INF/jspf/sos-call-button.jspf" %>
+    <c:if test="${sessionScope.currentUser.role == 'ELDERLY' or sessionScope.currentUser.role == 'FAMILY'}">
+      <%-- Đặt cùng nút gọi SOS ở góc dưới bên trái trên dashboard. --%>
+      <%@ include file="/WEB-INF/jspf/sos-call-button.jspf" %>
+    </c:if>
 
     <!-- Role Workspace Modules -->
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -62,19 +54,20 @@
           <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg mb-3">
             <i class="fa-solid fa-calendar-plus"></i>
           </div>
-          <h3 class="font-bold text-slate-900">Đặt lịch &amp; Ghép Caregiver (UC-07)</h3>
-          <p class="text-xs text-slate-600 mt-1">Tạo ca chăm sóc hoặc đồng hành đi khám với gợi ý dịch vụ tự động.</p>
+          <h3 class="font-bold text-slate-900">Đặt lịch &amp; Quét tìm Caregiver</h3>
+          <p class="text-xs text-slate-600 mt-1">Đặt ngay (quét tức thì điều dưỡng online quanh bạn) hoặc Đặt trước cho lịch tương lai.</p>
         </a>
       </c:if>
 
       <c:if test="${sessionScope.currentUser.role == 'ELDERLY'}">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+        <a href="${pageContext.request.contextPath}/elderly/smartwatch"
+           class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand-500 hover:shadow-md transition block">
           <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-lg mb-3">
             <i class="fa-solid fa-heart-pulse"></i>
           </div>
           <h3 class="font-bold text-slate-900">Smartwatch &amp; An toàn (UC-13/14/15)</h3>
           <p class="text-xs text-slate-600 mt-1">Kết nối đồng hồ, phản hồi yêu cầu liên kết người thân &amp; xác nhận "I'm Okay".</p>
-        </div>
+        </a>
       </c:if>
 
       <c:if test="${sessionScope.currentUser.role == 'FAMILY'}">
@@ -93,16 +86,8 @@
           <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg mb-3">
             <i class="fa-solid fa-clipboard-list"></i>
           </div>
-          <h3 class="font-bold text-slate-900">Lịch trực, EVV &amp; SOP (UC-18..23)</h3>
-          <p class="text-xs text-slate-600 mt-1">Xem ca được giao, Check-in GPS/OTP, thực hiện checklist và nộp báo cáo sau ca.</p>
-        </a>
-        <a href="${pageContext.request.contextPath}/caregiver/register-shifts"
-           class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand-500 hover:shadow-md transition block">
-          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg mb-3">
-            <i class="fa-solid fa-calendar-plus"></i>
-          </div>
-          <h3 class="font-bold text-slate-900">Đăng ký ca làm &amp; Quản lý số ca</h3>
-          <p class="text-xs text-slate-600 mt-1">Đăng ký ca trong ngày hoặc trước tối đa 1 tuần và theo dõi hạn mức ca mỗi ngày.</p>
+          <h3 class="font-bold text-slate-900">Bật Online, Nhận đơn &amp; Ca làm</h3>
+          <p class="text-xs text-slate-600 mt-1">Bật/tắt Online, nhận đơn Đặt ngay hoặc Đặt trước, Check-in, nộp báo cáo sau ca và Check-out.</p>
         </a>
       </c:if>
 
@@ -117,13 +102,21 @@
       </c:if>
 
       <c:if test="${sessionScope.currentUser.role == 'MANAGER'}">
-        <a href="${pageContext.request.contextPath}/manager/shifts"
+        <a href="${pageContext.request.contextPath}/manager/accounts"
            class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand-500 hover:shadow-md transition block">
           <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-lg mb-3">
-            <i class="fa-solid fa-calendar-days"></i>
+            <i class="fa-solid fa-user-nurse"></i>
           </div>
-          <h3 class="font-bold text-slate-900">Quản lý số ca làm việc trong ngày</h3>
-          <p class="text-xs text-slate-600 mt-1">Cấu hình giới hạn ca/ngày, quyền đăng ký trước 1 tuần và theo dõi phân bổ ca.</p>
+          <h3 class="font-bold text-slate-900">Quản lý Điều dưỡng &amp; Nhân sự</h3>
+          <p class="text-xs text-slate-600 mt-1">Thêm mới, cập nhật chuyên môn và trạng thái hoạt động của đội ngũ Điều dưỡng / Nhân viên.</p>
+        </a>
+        <a href="${pageContext.request.contextPath}/manager/shifts"
+           class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand-500 hover:shadow-md transition block">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg mb-3">
+            <i class="fa-solid fa-signal"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Nhân viên đang trong ca (Online)</h3>
+          <p class="text-xs text-slate-600 mt-1">Theo dõi điều dưỡng đang làm việc, tìm kiếm và lọc theo trạng thái, dịch vụ, ngày.</p>
         </a>
       </c:if>
 

@@ -89,18 +89,6 @@ public class HealthProfileService {
         return profile == null ? null : HealthProfileDTO.fromEntity(profile);
     }
 
-    public String findCaregiverNote(int bookingId, int caregiverUserId, String role) throws SQLException {
-        requireCaregiverRole(role);
-        return profileDAO.findCaregiverNote(bookingId, caregiverUserId);
-    }
-
-    public boolean saveCaregiverNote(int bookingId, int caregiverUserId, String note, String role)
-            throws SQLException {
-        requireCaregiverRole(role);
-        if (note == null || note.trim().isEmpty() || note.trim().length() > 2000) return false;
-        return profileDAO.saveCaregiverNote(bookingId, caregiverUserId, note.trim());
-    }
-
     /** Người cao tuổi chỉ tạo được hồ sơ nếu chưa có hồ sơ cá nhân. */
     public boolean canCreateProfile(int userId, String role) throws SQLException {
         requireCustomerRole(role);
@@ -202,12 +190,6 @@ public class HealthProfileService {
     private void requireFamilyRole(String role) {
         if (!"FAMILY".equalsIgnoreCase(role)) {
             throw new IllegalArgumentException("Only family accounts may manage dependent profiles.");
-        }
-    }
-
-    private void requireCaregiverRole(String role) {
-        if (!"CAREGIVER".equalsIgnoreCase(role)) {
-            throw new IllegalArgumentException("Only caregivers may access shift notes.");
         }
     }
 

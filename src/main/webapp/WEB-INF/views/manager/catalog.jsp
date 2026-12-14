@@ -1,11 +1,12 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <%@ include file="/WEB-INF/jspf/head.jspf" %>
 </head>
-<body class="min-h-screen flex flex-col ${sessionScope.easyMode ? 'easy-mode' : ''}">
+<body class="min-h-screen flex flex-col bg-slate-50 ${sessionScope.easyMode ? 'easy-mode' : ''}">
   <%@ include file="/WEB-INF/jspf/navbar.jspf" %>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-6">
@@ -27,211 +28,246 @@
       });
     </script>
 
+    <c:set var="showServicesTab" value="${param.tab == 'services' or param.success == '1' or param.deleted == '1' or param.deleteError == 'in_use'}" />
+
     <div class="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-2xl w-fit">
-      <button type="button" onclick="switchCatalogTab('categories', this)" class="cat-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-brand-700 shadow-sm">
+      <button type="button" id="tabBtnCategories" onclick="switchCatalogTab('categories', this)"
+              class="cat-tab px-4 py-2 rounded-xl text-sm font-bold transition ${showServicesTab ? 'text-slate-600 hover:text-slate-900' : 'bg-white text-brand-700 shadow-sm'}">
         <i class="fa-solid fa-folder-tree mr-1.5"></i> Danh mục
       </button>
-      <button type="button" onclick="switchCatalogTab('services', this)" class="cat-tab px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900">
+      <button type="button" id="tabBtnServices" onclick="switchCatalogTab('services', this)"
+              class="cat-tab px-4 py-2 rounded-xl text-sm font-bold transition ${showServicesTab ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
         <i class="fa-solid fa-hand-holding-medical mr-1.5"></i> Dịch vụ
       </button>
     </div>
 
-    <div id="catalog-tab-categories" class="space-y-6">
-    <!-- 1. Quản lý Danh mục -->
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
-      <h2 class="text-lg font-bold text-slate-900">1. Danh mục dịch vụ</h2>
-      <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="flex flex-wrap gap-3 items-end">
-        <input type="hidden" name="action" value="create_category" />
-        <div class="flex-1 min-w-[240px]">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tên danh mục mới</label>
-          <input type="text" name="categoryName" required placeholder="VD: Phục hồi chức năng"
-                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <button type="submit" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold">
-          <i class="fa-solid fa-folder-plus mr-1"></i> Tạo danh mục
-        </button>
-      </form>
-      <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-            <tr>
-              <th class="px-4 py-2.5">Tên danh mục</th>
-              <th class="px-4 py-2.5 text-right">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <c:forEach var="cat" items="${categories}">
+    <!-- Tab 1: Danh mục -->
+    <div id="catalog-tab-categories" class="${showServicesTab ? 'hidden' : ''} space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <h2 class="text-lg font-bold text-slate-900">Danh mục dịch vụ</h2>
+        <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="flex flex-wrap gap-3 items-end">
+          <input type="hidden" name="action" value="create_category" />
+          <div class="flex-1 min-w-[240px]">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên danh mục mới</label>
+            <input type="text" name="categoryName" required placeholder="VD: Phục hồi chức năng"
+                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+            <i class="fa-solid fa-folder-plus mr-1"></i> Tạo danh mục
+          </button>
+        </form>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
               <tr>
-                <td class="px-4 py-2.5 font-semibold text-slate-800">
-                  <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="flex items-center gap-2">
-                    <input type="hidden" name="action" value="rename_category" />
-                    <input type="hidden" name="oldCategoryName" value="${cat}" />
-                    <input type="text" name="newCategoryName" value="${cat.replace('_', ' ')}" required
-                           class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-800 w-56" />
-                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-semibold">
-                      <i class="fa-solid fa-pen mr-1"></i> Lưu
-                    </button>
-                  </form>
-                </td>
-                <td class="px-4 py-2.5 text-right">
-                  <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="inline"
-                        onsubmit="return confirm('Xóa danh mục ${cat.replace('_', ' ')}?');">
-                    <input type="hidden" name="action" value="delete_category" />
-                    <input type="hidden" name="categoryName" value="${cat}" />
-                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-semibold">
-                      <i class="fa-solid fa-trash mr-1"></i> Xóa
-                    </button>
-                  </form>
-                </td>
+                <th class="px-4 py-3 whitespace-nowrap">STT</th>
+                <th class="px-4 py-3">Tên danh mục</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Số lượng dịch vụ</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">Thao tác</th>
               </tr>
-            </c:forEach>
-          </tbody>
-        </table>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <c:forEach var="cat" items="${categories}" varStatus="catSt">
+                <c:set var="catCount" value="0" />
+                <c:forEach var="srv" items="${services}">
+                  <c:if test="${srv.serviceType == cat}">
+                    <c:set var="catCount" value="${catCount + 1}" />
+                  </c:if>
+                </c:forEach>
+                <tr class="hover:bg-slate-50/70 transition">
+                  <td class="px-4 py-3 whitespace-nowrap text-slate-500 font-medium">${catSt.count}</td>
+                  <td class="px-4 py-3 font-semibold text-slate-800">
+                    <span id="catText_${catSt.index}">${cat.replace('_', ' ')}</span>
+                    <form id="catForm_${catSt.index}" action="${pageContext.request.contextPath}/manager/services" method="POST" class="hidden flex items-center gap-2">
+                      <input type="hidden" name="action" value="rename_category" />
+                      <input type="hidden" name="oldCategoryName" value="${cat}" />
+                      <input type="text" name="newCategoryName" value="${cat.replace('_', ' ')}" required
+                             class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-800 w-52" />
+                      <button type="submit" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white hover:bg-brand-700 text-xs font-semibold">
+                        Lưu
+                      </button>
+                      <button type="button" onclick="toggleCatEdit(${catSt.index}, false)"
+                              class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold">
+                        Hủy
+                      </button>
+                    </form>
+                  </td>
+                  <td class="px-4 py-3 text-center whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                      ${catCount} dịch vụ
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+                    <button type="button" onclick="toggleCatEdit(${catSt.index}, true)"
+                            class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-semibold">
+                      <i class="fa-solid fa-pen mr-1"></i> Sửa
+                    </button>
+                    <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="inline"
+                          onsubmit="return confirm('Xóa danh mục ${cat.replace('_', ' ')}?');">
+                      <input type="hidden" name="action" value="delete_category" />
+                      <input type="hidden" name="categoryName" value="${cat}" />
+                      <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-semibold">
+                        <i class="fa-solid fa-trash mr-1"></i> Xóa
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              </c:forEach>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    </div>
-
-    <div id="catalog-tab-services" class="hidden space-y-6">
-    <!-- 2. Tạo / Sửa Dịch vụ -->
-    <form id="serviceForm" action="${pageContext.request.contextPath}/manager/services" method="POST"
-          class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
-      <input type="hidden" id="formAction" name="action" value="create" />
-      <input type="hidden" id="serviceIdInput" name="serviceId" value="" />
-      <div class="flex items-center justify-between">
-        <h2 id="formTitle" class="text-lg font-bold text-slate-900">2. Tạo dịch vụ mới</h2>
-        <button type="button" onclick="resetServiceForm()" id="cancelEditBtn" style="display:none;"
-                class="text-xs font-semibold text-slate-500 hover:text-slate-800">
-          Hủy chỉnh sửa
+    <!-- Tab 2: Dịch vụ -->
+    <div id="catalog-tab-services" class="${showServicesTab ? '' : 'hidden'} space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Danh sách dịch vụ</h2>
+          <p class="text-xs text-slate-500">Tìm kiếm, lọc và quản lý các gói dịch vụ chăm sóc.</p>
+        </div>
+        <button type="button" onclick="openCreateServiceModal()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+          <i class="fa-solid fa-plus"></i> Thêm dịch vụ mới
         </button>
       </div>
 
-      <div class="grid sm:grid-cols-3 gap-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Danh mục</label>
-          <select id="serviceTypeInput" name="serviceType" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-            <c:forEach var="cat" items="${categories}">
-              <option value="${cat}">${cat.replace('_', ' ')}</option>
-            </c:forEach>
-          </select>
+      <!-- Thanh Tìm kiếm & lọc (thu gọn mặc định giống tab Nhân sự) -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="toggleServiceFilters()" class="w-full flex items-center justify-between text-left">
+            <span class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-filter text-brand-600" aria-hidden="true"></i>
+              <span>Tìm kiếm &amp; lọc</span>
+            </span>
+            <i id="serviceFiltersChevron" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
+          </button>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tên dịch vụ</label>
-          <input id="serviceNameInput" type="text" name="serviceName" required
-                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Giá dịch vụ (VNĐ)</label>
-          <input id="basePriceInput" type="number" name="basePrice" min="0" step="1000" required
-                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Thời gian làm (giờ)</label>
-          <input id="durationInput" type="number" name="durationHours" min="1" required
-                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
-          <select id="isActiveInput" name="isActive" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-            <option value="true">Đang hoạt động</option>
-            <option value="false">Tạm ngưng</option>
-          </select>
-        </div>
-        <div class="sm:col-span-3">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Mô tả dịch vụ</label>
-          <textarea id="descriptionInput" name="description" rows="2" required
-                    placeholder="Mô tả chi tiết công việc, phạm vi chăm sóc..."
-                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        <div id="serviceFiltersBody" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-end gap-3">
+          <div class="flex-1 min-w-48">
+            <label for="serviceSearchInput" class="block text-xs font-semibold text-slate-600 mb-1">Tìm Dịch vụ</label>
+            <input id="serviceSearchInput" type="search" oninput="filterServicesTable()" placeholder="Nhập tên dịch vụ..."
+                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="serviceCategoryFilter" class="block text-xs font-semibold text-slate-600 mb-1">Danh mục</label>
+            <select id="serviceCategoryFilter" onchange="filterServicesTable()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+              <option value="">Tất cả</option>
+              <c:forEach var="cat" items="${categories}">
+                <option value="${cat}">${cat.replace('_', ' ')}</option>
+              </c:forEach>
+            </select>
+          </div>
+          <div>
+            <label for="serviceStatusFilter" class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
+            <select id="serviceStatusFilter" onchange="filterServicesTable()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+              <option value="">Tất cả</option>
+              <option value="true">Hoạt động</option>
+              <option value="false">Tạm ngưng</option>
+            </select>
+          </div>
+          <button type="button" onclick="resetServiceFilters()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900">
+            Xóa bộ lọc
+          </button>
         </div>
       </div>
 
-      <div class="flex justify-end">
-        <button type="submit" id="submitBtn" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
-          <i class="fa-solid fa-plus mr-1"></i> Lưu dịch vụ
-        </button>
-      </div>
-    </form>
-
-    <!-- 3. Danh sách Dịch vụ -->
-    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-      <table class="w-full text-sm text-left">
-        <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-          <tr>
-            <th class="px-4 py-3">ID</th>
-            <th class="px-4 py-3">Danh mục</th>
-            <th class="px-4 py-3">Tên dịch vụ</th>
-            <th class="px-4 py-3">Mô tả</th>
-            <th class="px-4 py-3">Giá</th>
-            <th class="px-4 py-3">Thời gian</th>
-            <th class="px-4 py-3">Trạng thái</th>
-            <th class="px-4 py-3 text-right">Thao tác</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-          <c:forEach var="s" items="${services}">
-            <tr>
-              <td class="px-4 py-3">${s.serviceId}</td>
-              <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-xs font-semibold">${s.serviceType.replace('_', ' ')}</span></td>
-              <td class="px-4 py-3 font-semibold text-slate-900">${s.serviceName}</td>
-              <td class="px-4 py-3 text-slate-600 max-w-xs truncate">${s.description}</td>
-              <td class="px-4 py-3 font-medium">${s.basePrice} VNĐ</td>
-              <td class="px-4 py-3">${s.durationHours} giờ</td>
-              <td class="px-4 py-3">${s.active ? 'Hoạt động' : 'Tạm ngưng'}</td>
-              <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
-                <button type="button"
-                        data-id="${s.serviceId}"
-                        data-type="<c:out value='${s.serviceType}'/>"
+      <!-- Bảng Danh sách Dịch vụ -->
+      <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3 whitespace-nowrap">STT</th>
+                <th class="px-4 py-3 whitespace-nowrap">Danh mục</th>
+                <th class="px-4 py-3">Tên dịch vụ</th>
+                <th class="px-4 py-3">Mô tả</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">Giá</th>
+                <th class="px-4 py-3 whitespace-nowrap">Thời gian</th>
+                <th class="px-4 py-3 whitespace-nowrap">Trạng thái</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="servicesTableBody" class="divide-y divide-slate-100">
+              <c:set var="srvStt" value="0" />
+              <c:forEach var="cat" items="${categories}">
+                <c:forEach var="s" items="${services}">
+                  <c:if test="${s.serviceType == cat}">
+                    <c:set var="srvStt" value="${srvStt + 1}" />
+                    <tr class="service-row hover:bg-slate-50/70 transition"
                         data-name="<c:out value='${s.serviceName}'/>"
-                        data-price="${s.basePrice}"
-                        data-duration="${s.durationHours}"
-                        data-active="${s.active}"
-                        data-desc="<c:out value='${s.description}'/>"
-                        onclick="editServiceFromBtn(this)"
-                        class="text-brand-600 hover:text-brand-800 font-semibold text-xs">
-                  <i class="fa-solid fa-pen-to-square mr-1"></i> Sửa
-                </button>
-                <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="inline"
-                      onsubmit="return confirm('Bạn có chắc muốn xóa dịch vụ này?');">
-                  <input type="hidden" name="action" value="delete" />
-                  <input type="hidden" name="serviceId" value="${s.serviceId}" />
-                  <button type="submit" class="text-red-600 hover:text-red-800 font-semibold text-xs">
-                    <i class="fa-solid fa-trash mr-1"></i> Xóa
-                  </button>
-                </form>
-              </td>
-            </tr>
-          </c:forEach>
-        </tbody>
-      </table>
+                        data-category="<c:out value='${s.serviceType}'/>"
+                        data-active="${s.active}">
+                      <td class="px-4 py-3 whitespace-nowrap text-slate-500 font-medium">${srvStt}</td>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold whitespace-nowrap">
+                      ${s.serviceType.replace('_', ' ')}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 font-semibold text-slate-900">${s.serviceName}</td>
+                  <td class="px-4 py-3 text-slate-600 max-w-xs truncate" title="<c:out value='${s.description}'/>">${s.description}</td>
+                  <td class="px-4 py-3 font-semibold text-slate-900 text-right whitespace-nowrap">
+                    <fmt:formatNumber value="${s.basePrice}" type="number" maxFractionDigits="0" /> VNĐ
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap">${s.durationHours} giờ</td>
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${s.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                      <span class="w-1.5 h-1.5 rounded-full ${s.active ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                      ${s.active ? 'Hoạt động' : 'Tạm ngưng'}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+                    <button type="button"
+                            data-id="${s.serviceId}"
+                            data-type="<c:out value='${s.serviceType}'/>"
+                            data-name="<c:out value='${s.serviceName}'/>"
+                            data-price="${s.basePrice}"
+                            data-duration="${s.durationHours}"
+                            data-active="${s.active}"
+                            data-desc="<c:out value='${s.description}'/>"
+                            onclick="editServiceFromBtn(this)"
+                            class="text-brand-600 hover:text-brand-800 font-semibold text-xs">
+                      <i class="fa-solid fa-pen-to-square mr-1"></i> Sửa
+                    </button>
+                    <form action="${pageContext.request.contextPath}/manager/services" method="POST" class="inline"
+                          onsubmit="return confirm('Bạn có chắc muốn xóa dịch vụ này?');">
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="serviceId" value="${s.serviceId}" />
+                      <button type="submit" class="text-red-600 hover:text-red-800 font-semibold text-xs">
+                        <i class="fa-solid fa-trash mr-1"></i> Xóa
+                      </button>
+                    </form>
+                  </td>
+                  </tr>
+                  </c:if>
+                </c:forEach>
+              </c:forEach>
+              <tr id="servicesEmptyRow" class="hidden">
+                <td colspan="8" class="px-4 py-8 text-center text-sm text-slate-400 italic">Không tìm thấy dịch vụ phù hợp.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
-  </div>
   </main>
-  <script>
-    function switchCatalogTab(tab, btn) {
-      document.querySelectorAll('.cat-tab').forEach(b => {
-        b.className = 'cat-tab px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900';
-      });
-      btn.className = 'cat-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-brand-700 shadow-sm';
-      document.getElementById('catalog-tab-categories').classList.toggle('hidden', tab !== 'categories');
-      document.getElementById('catalog-tab-services').classList.toggle('hidden', tab !== 'services');
-    }
-  </script>
 
-  <!-- Modal Sửa Dịch vụ -->
-  <div id="editServiceModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
-       onclick="if (event.target === this) closeEditServiceModal()">
+  <!-- Modal Thêm / Sửa Dịch vụ -->
+  <div id="serviceModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+       onclick="if (event.target === this) closeServiceModal()">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="modalServiceTitle" class="text-lg font-bold text-slate-900">Chi tiết &amp; Cập nhật dịch vụ</h3>
-        <button type="button" onclick="closeEditServiceModal()" class="text-slate-400 hover:text-slate-700 text-lg px-2">
+        <h3 id="modalServiceTitle" class="text-lg font-bold text-slate-900">Thêm dịch vụ mới</h3>
+        <button type="button" onclick="closeServiceModal()" class="text-slate-400 hover:text-slate-700 text-lg px-2">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <form id="editServiceModalForm" action="${pageContext.request.contextPath}/manager/services" method="POST" class="space-y-4">
-        <input type="hidden" name="action" value="update" />
+      <form id="serviceModalForm" action="${pageContext.request.contextPath}/manager/services" method="POST" class="space-y-4">
+        <input type="hidden" id="modalFormAction" name="action" value="create" />
         <input type="hidden" id="modalServiceId" name="serviceId" value="" />
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
+        <div class="grid grid-cols-12 gap-4">
+          <div class="col-span-12 sm:col-span-4">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Danh mục</label>
             <select id="modalServiceType" name="serviceType" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
               <c:forEach var="cat" items="${categories}">
@@ -239,41 +275,42 @@
               </c:forEach>
             </select>
           </div>
-          <div>
+          <div class="col-span-12 sm:col-span-8">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Tên dịch vụ</label>
             <input id="modalServiceName" type="text" name="serviceName" required
                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
-          <div>
+          <div class="col-span-12 sm:col-span-4">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Giá dịch vụ (VNĐ)</label>
             <input id="modalBasePrice" type="number" name="basePrice" min="0" step="1000" required
                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
-          <div>
+          <div class="col-span-12 sm:col-span-4">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Thời gian làm (giờ)</label>
             <input id="modalDuration" type="number" name="durationHours" min="1" required
                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
-          <div class="sm:col-span-2">
+          <div class="col-span-12 sm:col-span-4">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
             <select id="modalIsActive" name="isActive" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
               <option value="true">Đang hoạt động</option>
               <option value="false">Tạm ngưng</option>
             </select>
           </div>
-          <div class="sm:col-span-2">
+          <div class="col-span-12">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Mô tả dịch vụ</label>
             <textarea id="modalDescription" name="description" rows="3" required
+                      placeholder="Mô tả chi tiết công việc, phạm vi chăm sóc..."
                       class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeEditServiceModal()"
+          <button type="button" onclick="closeServiceModal()"
                   class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold">
             Hủy
           </button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
-            <i class="fa-solid fa-floppy-disk mr-1"></i> Lưu cập nhật
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Lưu dịch vụ
           </button>
         </div>
       </form>
@@ -281,8 +318,35 @@
   </div>
 
   <script>
+    function switchCatalogTab(tab, btn) {
+      document.querySelectorAll('.cat-tab').forEach(function (b) {
+        b.className = 'cat-tab px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900';
+      });
+      btn.className = 'cat-tab px-4 py-2 rounded-xl text-sm font-bold transition bg-white text-brand-700 shadow-sm';
+      document.getElementById('catalog-tab-categories').classList.toggle('hidden', tab !== 'categories');
+      document.getElementById('catalog-tab-services').classList.toggle('hidden', tab !== 'services');
+    }
+
+    function toggleCatEdit(idx, editing) {
+      const textEl = document.getElementById('catText_' + idx);
+      const formEl = document.getElementById('catForm_' + idx);
+      if (!textEl || !formEl) return;
+      textEl.classList.toggle('hidden', editing);
+      formEl.classList.toggle('hidden', !editing);
+    }
+
+    function openCreateServiceModal() {
+      const form = document.getElementById('serviceModalForm');
+      form.reset();
+      document.getElementById('modalFormAction').value = 'create';
+      document.getElementById('modalServiceId').value = '';
+      document.getElementById('modalServiceTitle').textContent = 'Thêm dịch vụ mới';
+      document.getElementById('serviceModal').classList.remove('hidden');
+    }
+
     function editServiceFromBtn(btn) {
       const d = btn.dataset;
+      document.getElementById('modalFormAction').value = 'update';
       document.getElementById('modalServiceId').value = d.id || '';
       document.getElementById('modalServiceType').value = d.type || '';
       document.getElementById('modalServiceName').value = d.name || '';
@@ -290,25 +354,51 @@
       document.getElementById('modalDuration').value = d.duration || '';
       document.getElementById('modalIsActive').value = d.active || 'true';
       document.getElementById('modalDescription').value = d.desc || '';
-      document.getElementById('modalServiceTitle').innerText = 'Chi tiết & Cập nhật dịch vụ #' + d.id;
-      document.getElementById('editServiceModal').classList.remove('hidden');
+      document.getElementById('modalServiceTitle').textContent = 'Chi tiết & Cập nhật dịch vụ #' + d.id;
+      document.getElementById('serviceModal').classList.remove('hidden');
     }
 
-    function closeEditServiceModal() {
-      document.getElementById('editServiceModal').classList.add('hidden');
+    function closeServiceModal() {
+      document.getElementById('serviceModal').classList.add('hidden');
+    }
+
+    function toggleServiceFilters() {
+      const body = document.getElementById('serviceFiltersBody');
+      const chevron = document.getElementById('serviceFiltersChevron');
+      if (!body) return;
+      const isHidden = body.classList.toggle('hidden');
+      if (chevron) chevron.classList.toggle('rotate-180', !isHidden);
+    }
+
+    function filterServicesTable() {
+      const q = (document.getElementById('serviceSearchInput').value || '').trim().toLowerCase();
+      const cat = document.getElementById('serviceCategoryFilter').value;
+      const status = document.getElementById('serviceStatusFilter').value;
+      let visibleCount = 0;
+
+      document.querySelectorAll('#servicesTableBody .service-row').forEach(function (row) {
+        const name = (row.dataset.name || '').toLowerCase();
+        const rowCat = row.dataset.category || '';
+        const rowActive = row.dataset.active || '';
+        const match = (!q || name.includes(q)) && (!cat || rowCat === cat) && (!status || rowActive === status);
+        row.classList.toggle('hidden', !match);
+        if (match) visibleCount++;
+      });
+
+      const emptyRow = document.getElementById('servicesEmptyRow');
+      if (emptyRow) emptyRow.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    function resetServiceFilters() {
+      document.getElementById('serviceSearchInput').value = '';
+      document.getElementById('serviceCategoryFilter').value = '';
+      document.getElementById('serviceStatusFilter').value = '';
+      filterServicesTable();
     }
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeEditServiceModal();
+      if (e.key === 'Escape') closeServiceModal();
     });
-
-    function resetServiceForm() {
-      document.getElementById('serviceForm').reset();
-      document.getElementById('formAction').value = 'create';
-      document.getElementById('serviceIdInput').value = '';
-      document.getElementById('formTitle').innerText = '2. Tạo dịch vụ mới';
-      document.getElementById('cancelEditBtn').style.display = 'none';
-    }
   </script>
   <%@ include file="/WEB-INF/jspf/footer.jspf" %>
 </body>

@@ -10,12 +10,12 @@ import java.util.regex.Pattern;
 /**
  * Coordinates real OTP channel routing:
  * - Email identifier -&gt; real Gmail SMTP ({@link EmailUtil})
- * - Phone identifier -&gt; real SMS Gateway via eSMS / TextBee / Twilio ({@link SmsUtil})
+ * - Phone identifier -&gt; real TextBee Android SMS Gateway ({@link SmsUtil})
  */
 public final class OtpDeliveryService {
 
     /**
-     * Toggles SMS OTP delivery (enabled for TextBee / Twilio SMS gateway).
+     * Toggles SMS OTP delivery (enabled via TextBee Android SMS Gateway).
      */
     public static final boolean SMS_ENABLED = true;
 
@@ -83,7 +83,7 @@ public final class OtpDeliveryService {
         if (!SMS_ENABLED) {
             return "Tính năng gửi mã OTP qua SMS đang tạm ngưng. Vui lòng nhập địa chỉ Email đã đăng ký để nhận mã OTP qua Gmail.";
         }
-        return "Hệ thống chưa cấu hình cổng SMS thật (eSMS, TextBee hoặc Twilio). Vui lòng điền thông tin vào src/main/resources/sms.properties.";
+        return "Hệ thống chưa cấu hình cổng SMS TextBee thật. Vui lòng điền API Key vào src/main/resources/sms.properties.";
     }
 
     public static void sendOtp(User user, Channel channel, String otpCode, String purpose)

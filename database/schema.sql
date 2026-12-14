@@ -32,6 +32,8 @@ DROP TABLE IF EXISTS Caregivers;
 DROP TABLE IF EXISTS FamilyLinkInvitations;
 DROP TABLE IF EXISTS HealthDailyNotes;
 DROP TABLE IF EXISTS HealthDailyLogs;
+DROP TABLE IF EXISTS MedicationIntakeLogs;
+DROP TABLE IF EXISTS MedicationReminders;
 DROP TABLE IF EXISTS CareRecipients;
 DROP TABLE IF EXISTS SystemRules;
 DROP TABLE IF EXISTS Users;
@@ -171,6 +173,54 @@ CREATE TABLE HealthDailyNotes (
         FOREIGN KEY (family_user_id) REFERENCES Users(user_id)
         ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT uq_health_daily_note_recipient_family_date UNIQUE (recipient_id, family_user_id, note_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- MEDICATION REMINDERS (2 tables)
+-- ============================================================================
+
+CREATE TABLE MedicationReminders (
+    reminder_id          INT AUTO_INCREMENT PRIMARY KEY,
+    recipient_id         INT NOT NULL,
+    created_by_user_id   INT NOT NULL,
+    medication_name      VARCHAR(150) NOT NULL,
+    dosage_instruction   VARCHAR(255) NOT NULL,
+    reminder_time        TIME NOT NULL,
+    start_date           DATE NOT NULL,
+    end_date             DATE NULL,
+    note                 VARCHAR(500) NULL,
+    is_active            TINYINT(1) NOT NULL DEFAULT 1,
+    created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_medication_reminder_recipient
+        FOREIGN KEY (recipient_id) REFERENCES CareRecipients(recipient_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_medication_reminder_creator
+        FOREIGN KEY (created_by_user_id) REFERENCES Users(user_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT chk_medication_reminder_dates
+        CHECK (end_date IS NULL OR end_date >= start_date),
+    INDEX idx_medication_reminder_recipient_active (recipient_id, is_active, reminder_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE MedicationIntakeLogs (
+    intake_log_id       INT AUTO_INCREMENT PRIMARY KEY,
+    reminder_id         INT NOT NULL,
+    scheduled_date      DATE NOT NULL,
+    status              VARCHAR(10) NOT NULL,
+    recorded_by_user_id INT NOT NULL,
+    recorded_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_medication_intake_reminder
+        FOREIGN KEY (reminder_id) REFERENCES MedicationReminders(reminder_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_medication_intake_user
+        FOREIGN KEY (recorded_by_user_id) REFERENCES Users(user_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT uq_medication_intake_day UNIQUE (reminder_id, scheduled_date),
+    CONSTRAINT chk_medication_intake_status
+        CHECK (status IN ('TAKEN', 'SKIPPED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================

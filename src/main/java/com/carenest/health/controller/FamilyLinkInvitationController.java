@@ -26,6 +26,7 @@ public class FamilyLinkInvitationController extends HttpServlet {
             if ("ELDERLY".equals(user.getRole()) && "/elderly/links".equals(request.getServletPath())) {
                 List<FamilyLinkInvitationDTO> invitations = service.pendingForElderly(user.getUserId());
                 request.setAttribute("invitations", invitations);
+                request.setAttribute("activeShare", service.activeShareForElderly(user.getUserId()));
                 request.getRequestDispatcher("/WEB-INF/views/elderly/links.jsp").forward(request, response);
             } else if ("FAMILY".equals(user.getRole()) && "/family/links".equals(request.getServletPath())) {
                 request.setAttribute("invitations", service.sentByFamily(user.getUserId()));
@@ -52,6 +53,11 @@ public class FamilyLinkInvitationController extends HttpServlet {
                 return;
             }
             if ("ELDERLY".equals(user.getRole()) && "/elderly/links".equals(path)) {
+                if ("revoke".equals(request.getParameter("action"))) {
+                    String result = service.revokeShare(user.getUserId());
+                    response.sendRedirect(request.getContextPath() + "/elderly/links?result=" + result);
+                    return;
+                }
                 int invitationId = Integer.parseInt(request.getParameter("invitationId"));
                 boolean accept = "accept".equals(request.getParameter("action"));
                 String result = service.respond(invitationId, user.getUserId(), accept);

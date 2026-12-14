@@ -33,9 +33,9 @@
                class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
               <i class="fa-solid fa-notes-medical mr-1"></i> Hồ sơ SK
             </a>
-            <a href="${pageContext.request.contextPath}/customer/health-diary"
+            <a href="${pageContext.request.contextPath}/customer/medications"
                class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
-              <i class="fa-solid fa-book-medical mr-1"></i> Nhật ký sinh hoạt
+              <i class="fa-solid fa-capsules mr-1"></i> Nhắc uống thuốc
             </a>
           </c:if>
           <c:if test="${sessionScope.currentUser.role == 'ELDERLY'}">
@@ -45,7 +45,7 @@
             </a>
             <a href="${pageContext.request.contextPath}/elderly/links"
                class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
-              <i class="fa-solid fa-user-group mr-1"></i> Lời mời
+              <i class="fa-solid fa-user-group mr-1"></i> Lời mời chia sẻ
             </a>
           </c:if>
           <c:if test="${sessionScope.currentUser.role == 'FAMILY'}">
@@ -59,7 +59,7 @@
             </a>
             <a href="${pageContext.request.contextPath}/family/links"
                class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
-              <i class="fa-solid fa-user-group mr-1"></i> Kết nối người thân
+              <i class="fa-solid fa-user-group mr-1"></i> Mời chia sẻ hồ sơ
             </a>
           </c:if>
           <c:if test="${sessionScope.currentUser.role == 'CAREGIVER'}">

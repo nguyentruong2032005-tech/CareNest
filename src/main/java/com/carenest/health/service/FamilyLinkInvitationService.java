@@ -15,6 +15,15 @@ public class FamilyLinkInvitationService {
         return dao.findPendingForElderly(userId);
     }
 
+    public FamilyLinkInvitationDTO activeShareForElderly(int userId) throws SQLException {
+        return dao.findActiveShareForElderly(userId);
+    }
+
+    public String revokeShare(int elderlyUserId) throws SQLException {
+        if (elderlyUserId < 1) return "notLinked";
+        return dao.revokeShare(elderlyUserId);
+    }
+
     public List<FamilyLinkInvitationDTO> sentByFamily(int userId) throws SQLException {
         return dao.findSentByFamily(userId);
     }

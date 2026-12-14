@@ -9,6 +9,7 @@ public class CareRecipientOptionDTO implements Serializable {
     private static final long serialVersionUID = 1L;
     private int recipientId;
     private String fullName;
+    private boolean manageable;
 
     // Chỉ đưa ID và tên sang giao diện; không gửi toàn bộ entity hồ sơ sức khỏe.
     public static CareRecipientOptionDTO fromEntity(CareRecipient entity) {
@@ -22,4 +23,6 @@ public class CareRecipientOptionDTO implements Serializable {
     public void setRecipientId(int recipientId) { this.recipientId = recipientId; }
     public String getFullName() { return fullName; }
     public void setFullName(String fullName) { this.fullName = fullName; }
+    public boolean isManageable() { return manageable; }
+    public void setManageable(boolean manageable) { this.manageable = manageable; }
 }

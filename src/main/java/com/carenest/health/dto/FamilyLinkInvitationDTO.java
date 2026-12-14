@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 /** Thong tin loi moi ket noi gia dinh hien thi tren giao dien UC-03. */
 public class FamilyLinkInvitationDTO {
     private int invitationId;
+    private int familyUserId;
     private String familyName;
     private String familyPhone;
     private String familyEmail;
@@ -15,6 +16,8 @@ public class FamilyLinkInvitationDTO {
 
     public int getInvitationId() { return invitationId; }
     public void setInvitationId(int invitationId) { this.invitationId = invitationId; }
+    public int getFamilyUserId() { return familyUserId; }
+    public void setFamilyUserId(int familyUserId) { this.familyUserId = familyUserId; }
     public String getFamilyName() { return familyName; }
     public void setFamilyName(String familyName) { this.familyName = familyName; }
     public String getFamilyPhone() { return familyPhone; }

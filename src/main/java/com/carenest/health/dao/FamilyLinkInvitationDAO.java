@@ -12,6 +12,58 @@ import java.util.List;
 /** Truy cap du lieu loi moi ket noi giua tai khoan FAMILY va ELDERLY. */
 public class FamilyLinkInvitationDAO {
 
+    /** Tài khoản người thân hiện đang được người cao tuổi cấp quyền xem hồ sơ. */
+    public FamilyLinkInvitationDTO findActiveShareForElderly(int elderlyUserId) throws SQLException {
+        String sql = "SELECT r.guardian_user_id, f.full_name AS family_name, f.phone AS family_phone, f.email AS family_email "
+                + "FROM CareRecipients r JOIN Users f ON f.user_id = r.guardian_user_id "
+                + "WHERE r.elderly_user_id = ? AND r.guardian_user_id IS NOT NULL LIMIT 1";
+        try (Connection c = DbContext.getConnection(); PreparedStatement p = c.prepareStatement(sql)) {
+            p.setInt(1, elderlyUserId);
+            try (ResultSet rs = p.executeQuery()) {
+                if (!rs.next()) return null;
+                FamilyLinkInvitationDTO dto = new FamilyLinkInvitationDTO();
+                dto.setFamilyUserId(rs.getInt("guardian_user_id"));
+                dto.setFamilyName(rs.getString("family_name"));
+                dto.setFamilyPhone(rs.getString("family_phone"));
+                dto.setFamilyEmail(rs.getString("family_email"));
+                return dto;
+            }
+        }
+    }
+
+    /** Thu hồi quyền xem bằng cách gỡ guardian khỏi hồ sơ thuộc đúng tài khoản người cao tuổi. */
+    public String revokeShare(int elderlyUserId) throws SQLException {
+        try (Connection c = DbContext.getConnection()) {
+            c.setAutoCommit(false);
+            try {
+                Integer familyUserId = null;
+                try (PreparedStatement p = c.prepareStatement(
+                        "SELECT guardian_user_id FROM CareRecipients WHERE elderly_user_id = ? "
+                        + "AND guardian_user_id IS NOT NULL LIMIT 1 FOR UPDATE")) {
+                    p.setInt(1, elderlyUserId);
+                    try (ResultSet rs = p.executeQuery()) {
+                        if (rs.next()) familyUserId = rs.getInt("guardian_user_id");
+                    }
+                }
+                if (familyUserId == null) return rollback(c, "notLinked");
+                try (PreparedStatement p = c.prepareStatement(
+                        "UPDATE CareRecipients SET guardian_user_id = NULL, link_status = 'NONE' "
+                        + "WHERE elderly_user_id = ? AND guardian_user_id = ?")) {
+                    p.setInt(1, elderlyUserId);
+                    p.setInt(2, familyUserId);
+                    if (p.executeUpdate() == 0) return rollback(c, "notLinked");
+                }
+                c.commit();
+                return "revoked";
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
+            } finally {
+                c.setAutoCommit(true);
+            }
+        }
+    }
+
     public List<FamilyLinkInvitationDTO> findPendingForElderly(int elderlyUserId) throws SQLException {
         String sql = "SELECT i.invitation_id, i.status, i.created_at, f.full_name AS family_name, "
                 + "f.phone AS family_phone, f.email AS family_email FROM FamilyLinkInvitations i "

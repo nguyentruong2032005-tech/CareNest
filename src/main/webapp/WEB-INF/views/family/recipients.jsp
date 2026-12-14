@@ -5,7 +5,7 @@
 <head><%@ include file="/WEB-INF/jspf/head.jspf" %></head>
 <body class="min-h-screen flex flex-col bg-slate-50 ${sessionScope.easyMode ? 'easy-mode' : ''}">
   <%@ include file="/WEB-INF/jspf/navbar.jspf" %>
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-2xl font-extrabold text-slate-900">Hồ sơ người phụ thuộc</h1>
@@ -89,16 +89,16 @@
       <h2 class="text-lg font-bold text-slate-900 mb-4">Danh sách người phụ thuộc</h2>
       <c:choose>
         <c:when test="${empty recipientProfiles}">
-          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-10 text-center">
+          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-6 sm:p-8 text-center md:col-span-2">
             <i class="fa-solid fa-people-roof text-3xl text-slate-400"></i>
             <p class="mt-3 font-semibold text-slate-700">Bạn chưa thêm hồ sơ người phụ thuộc</p>
             <p class="text-sm text-slate-500 mt-1">Thêm hồ sơ để lưu thông tin chăm sóc và địa chỉ người thân.</p>
           </div>
         </c:when>
         <c:otherwise>
-          <div class="space-y-3">
+          <div class="grid gap-4 md:grid-cols-2">
             <c:forEach var="r" items="${recipientProfiles}">
-              <article class="rounded-2xl border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <article class="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-5 flex flex-col justify-between gap-4 shadow-sm">
                 <div class="space-y-1">
                   <h3 class="font-bold text-slate-900"><c:out value="${r.fullName}"/></h3>
                   <p class="text-sm text-slate-600"><c:out value="${r.address}"/> · <c:out value="${r.homePhone}" default="Chưa có số điện thoại"/></p>

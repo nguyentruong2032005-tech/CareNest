@@ -52,7 +52,22 @@ public class ManagerViewController extends HttpServlet {
                 request.setAttribute("services", serviceDAO.getAllServices());
                 request.setAttribute("categories", categories);
             } else if ("/manager/accounts".equals(path)) {
-                request.setAttribute("caregivers", caregiverDAO.getAllCaregiversSummary());
+                String q = request.getParameter("q");
+                String status = request.getParameter("status");
+                String contractType = request.getParameter("contractType");
+                String serviceIdRaw = request.getParameter("serviceId");
+                Integer serviceId = null;
+                if (serviceIdRaw != null && !serviceIdRaw.isBlank()) {
+                    try {
+                        serviceId = Integer.parseInt(serviceIdRaw.trim());
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                request.setAttribute("caregiverSearch", q);
+                request.setAttribute("caregiverStatusFilter", status);
+                request.setAttribute("caregiverContractFilter", contractType);
+                request.setAttribute("caregiverServiceFilter", serviceId);
+                request.setAttribute("caregivers", caregiverDAO.searchCaregivers(q, status, contractType, serviceId));
                 request.setAttribute("services", serviceDAO.getAllActiveServices());
             }
         } catch (SQLException e) {

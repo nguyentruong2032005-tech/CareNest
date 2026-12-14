@@ -24,7 +24,13 @@ INSERT IGNORE INTO Users (phone, email, password_hash, full_name, role, status, 
 ('0901000007', 'caregiver3@antamcare.vn', 'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Lê Thị Hương',           'CAREGIVER', 'ACTIVE', FALSE),
 ('0901000008', 'caregiver4@antamcare.vn', 'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Phạm Quốc Bảo',          'CAREGIVER', 'ACTIVE', FALSE),
 ('0901000009', 'caregiver5@antamcare.vn', 'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Võ Thị Lan Anh',         'CAREGIVER', 'ACTIVE', FALSE),
-('0901000010', 'caregiver6@antamcare.vn', 'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Đặng Minh Tuấn',         'CAREGIVER', 'ACTIVE', FALSE);
+('0901000010', 'caregiver6@antamcare.vn', 'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Đặng Minh Tuấn',         'CAREGIVER', 'ACTIVE', FALSE),
+('0901000011', 'staff2@antamcare.vn',     'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Lê Hoàng Nam',           'STAFF',     'ACTIVE', FALSE),
+('0901000012', 'staff3@antamcare.vn',     'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Phạm Thị Thu Hà',        'STAFF',     'BLOCKED', FALSE),
+('0901000013', 'family2@antamcare.vn',    'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Nguyễn Quốc Huy',        'FAMILY',    'ACTIVE', FALSE),
+('0901000014', 'elderly2@antamcare.vn',   'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Bà Lê Thị Hoa',          'ELDERLY',   'ACTIVE', TRUE),
+('0901000015', 'caregiver7@antamcare.vn', 'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Bùi Thị Ngọc',           'CAREGIVER', 'ACTIVE', FALSE),
+('0901000016', 'caregiver8@antamcare.vn', 'pbkdf2$65536$CBnvDfnY2E9bolW+VtynPQ==$kWWK1miZgxsu4Aymyt/SKxL7+cpsNumJwuOb4c3ssMw=', 'Hoàng Văn Đức',          'CAREGIVER', 'BLOCKED', FALSE);
 
 -- 3. Services (Danh mục & Dịch vụ)
 INSERT INTO Services (service_name, service_type, description, base_price, duration_hours, target_conditions, late_cancel_fee_pct, is_active)
@@ -63,30 +69,58 @@ SELECT * FROM (
 ) AS tmp
 WHERE NOT EXISTS (SELECT 1 FROM Services LIMIT 1);
 
--- 4. Caregivers (Thông tin chuyên môn, giới tính, tuổi, địa chỉ)
-INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
-SELECT user_id, 'FEMALE', 29, 'Điều dưỡng đa khoa, tận tâm chăm sóc người cao tuổi tại nhà và đồng hành đi khám.', 5, 'CCHN-DD-2026-001', '2030-12-31', 'Quận Hoàn Kiếm, TP. Hà Nội', 21.0285110, 105.8544440, 1, 4.95, 24
+-- 4. Caregivers (Thông tin chuyên môn, giới tính, tuổi, loại hợp đồng, địa chỉ)
+INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, contract_type, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
+SELECT user_id, 'FEMALE', 29, 'Điều dưỡng đa khoa, tận tâm chăm sóc người cao tuổi tại nhà và đồng hành đi khám.', 5, 'CCHN-DD-2026-001', '2030-12-31', 'LABOR_CONTRACT', 'Quận Hoàn Kiếm, TP. Hà Nội', 21.0285110, 105.8544440, 1, 4.95, 24
 FROM Users WHERE phone = '0901000003';
 
-INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
-SELECT user_id, 'MALE', 34, 'Kỹ thuật viên vật lý trị liệu, chuyên chăm sóc phục hồi sau phẫu thuật và tai biến.', 7, 'CCHN-VLTL-2026-002', '2029-06-30', 'Quận Ba Đình, TP. Hà Nội', 21.0341350, 105.8371950, 1, 4.90, 18
+INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, contract_type, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
+SELECT user_id, 'MALE', 34, 'Kỹ thuật viên vật lý trị liệu, chuyên chăm sóc phục hồi sau phẫu thuật và tai biến.', 7, 'CCHN-VLTL-2026-002', '2029-06-30', 'LABOR_CONTRACT', 'Quận Ba Đình, TP. Hà Nội', 21.0341350, 105.8371950, 1, 4.90, 18
 FROM Users WHERE phone = '0901000006';
 
-INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
-SELECT user_id, 'FEMALE', 31, 'Điều dưỡng viên giàu kinh nghiệm đồng hành khám bệnh và chăm sóc sinh hoạt hàng ngày.', 4, 'CCHN-DD-2026-003', '2031-03-15', 'Quận Đống Đa, TP. Hà Nội', 21.0180720, 105.8299490, 1, 4.85, 15
+INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, contract_type, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
+SELECT user_id, 'FEMALE', 31, 'Điều dưỡng viên giàu kinh nghiệm đồng hành khám bệnh và chăm sóc sinh hoạt hàng ngày.', 4, 'CCHN-DD-2026-003', '2031-03-15', 'COLLABORATOR_CONTRACT', 'Quận Đống Đa, TP. Hà Nội', 21.0180720, 105.8299490, 1, 4.85, 15
 FROM Users WHERE phone = '0901000007';
 
-INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
-SELECT user_id, 'MALE', 38, 'Chuyên viên chăm sóc ca đêm và hỗ trợ bệnh nhân sau tai biến, sức khỏe tốt, cẩn thận.', 8, 'CCHN-DD-2026-004', '2030-09-20', 'Quận Hai Bà Trưng, TP. Hà Nội', 21.0090570, 105.8607510, 1, 4.92, 31
+INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, contract_type, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
+SELECT user_id, 'MALE', 38, 'Chuyên viên chăm sóc ca đêm và hỗ trợ bệnh nhân sau tai biến, sức khỏe tốt, cẩn thận.', 8, 'CCHN-DD-2026-004', '2030-09-20', 'LABOR_CONTRACT', 'Quận Hai Bà Trưng, TP. Hà Nội', 21.0090570, 105.8607510, 1, 4.92, 31
 FROM Users WHERE phone = '0901000008';
 
-INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
-SELECT user_id, 'FEMALE', 27, 'Nhân viên chăm sóc trẻ trung, nhiệt tình, giao tiếp tốt với người lớn tuổi.', 3, 'CCHN-CS-2026-005', '2029-11-30', 'Quận Cầu Giấy, TP. Hà Nội', 21.0362370, 105.7905830, 1, 4.80, 11
+INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, contract_type, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
+SELECT user_id, 'FEMALE', 27, 'Nhân viên chăm sóc trẻ trung, nhiệt tình, giao tiếp tốt với người lớn tuổi.', 3, 'CCHN-CS-2026-005', '2029-11-30', 'COLLABORATOR_CONTRACT', 'Quận Cầu Giấy, TP. Hà Nội', 21.0362370, 105.7905830, 1, 4.80, 11
 FROM Users WHERE phone = '0901000009';
 
-INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
-SELECT user_id, 'MALE', 32, 'Điều dưỡng hồi sức, chuyên trách ca đêm và chăm sóc sau phẫu thuật.', 6, 'CCHN-DD-2026-006', '2031-01-15', 'Quận Thanh Xuân, TP. Hà Nội', 20.9937760, 105.8114170, 1, 4.88, 19
+INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, contract_type, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
+SELECT user_id, 'MALE', 32, 'Điều dưỡng hồi sức, chuyên trách ca đêm và chăm sóc sau phẫu thuật.', 6, 'CCHN-DD-2026-006', '2031-01-15', 'LABOR_CONTRACT', 'Quận Thanh Xuân, TP. Hà Nội', 20.9937760, 105.8114170, 1, 4.88, 19
 FROM Users WHERE phone = '0901000010';
+
+INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, contract_type, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
+SELECT user_id, 'FEMALE', 35, 'Chuyên viên vật lý trị liệu và phục hồi chức năng cho người cao tuổi.', 6, 'CCHN-VLTL-2026-007', '2030-05-20', 'COLLABORATOR_CONTRACT', 'Quận Tây Hồ, TP. Hà Nội', 21.0700000, 105.8200000, 1, 4.87, 14
+FROM Users WHERE phone = '0901000015';
+
+INSERT IGNORE INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_expiry_date, contract_type, base_address, base_lat, base_lng, is_available, rating_avg, total_reviews)
+SELECT user_id, 'MALE', 40, 'Điều dưỡng viên nhiều năm kinh nghiệm chăm sóc tại nhà (đang tạm khóa).', 9, 'CCHN-DD-2026-008', '2028-08-10', 'LABOR_CONTRACT', 'Quận Long Biên, TP. Hà Nội', 21.0450000, 105.8900000, 0, 4.50, 7
+FROM Users WHERE phone = '0901000016';
+
+-- 4b. CaregiverCertificates (Chứng chỉ hành nghề kèm ngày hết hạn riêng)
+INSERT IGNORE INTO CaregiverCertificates (caregiver_id, file_url, expiry_date)
+SELECT user_id, '/uploads/certificates/sample_cchn_dd_001.pdf', '2030-12-31'
+FROM Users WHERE phone = '0901000003'
+  AND NOT EXISTS (SELECT 1 FROM CaregiverCertificates cc WHERE cc.caregiver_id = Users.user_id);
+
+INSERT IGNORE INTO CaregiverCertificates (caregiver_id, file_url, expiry_date)
+SELECT user_id, '/uploads/certificates/sample_cchn_sơ_cứu_001.jpg', '2028-06-30'
+FROM Users WHERE phone = '0901000003';
+
+INSERT IGNORE INTO CaregiverCertificates (caregiver_id, file_url, expiry_date)
+SELECT user_id, '/uploads/certificates/sample_cchn_vltl_002.pdf', '2029-06-30'
+FROM Users WHERE phone = '0901000006'
+  AND NOT EXISTS (SELECT 1 FROM CaregiverCertificates cc WHERE cc.caregiver_id = Users.user_id);
+
+INSERT IGNORE INTO CaregiverCertificates (caregiver_id, file_url, expiry_date)
+SELECT user_id, '/uploads/certificates/sample_cchn_dd_003.pdf', '2031-03-15'
+FROM Users WHERE phone = '0901000007'
+  AND NOT EXISTS (SELECT 1 FROM CaregiverCertificates cc WHERE cc.caregiver_id = Users.user_id);
 
 -- 5. CaregiverServices (Gán dịch vụ mỗi Caregiver có thể làm)
 INSERT IGNORE INTO CaregiverServices (caregiver_id, service_id)
@@ -106,6 +140,12 @@ SELECT u.user_id, s.service_id
 FROM Users u
 JOIN Services s ON s.service_type IN ('NIGHT_CARE', 'POST_SURGERY')
 WHERE u.phone IN ('0901000008', '0901000010');
+
+INSERT IGNORE INTO CaregiverServices (caregiver_id, service_id)
+SELECT u.user_id, s.service_id
+FROM Users u
+JOIN Services s ON s.service_type IN ('REHABILITATION', 'HOME_CARE')
+WHERE u.phone IN ('0901000015', '0901000016');
 
 -- 6. CareRecipients (Hồ sơ người nhận chăm sóc mẫu)
 INSERT IGNORE INTO CareRecipients (elderly_user_id, guardian_user_id, is_dependent, link_status, full_name, dob, gender, chronic_conditions, allergies, address, lat, lng, home_phone)
@@ -152,3 +192,27 @@ JOIN CareRecipients cr ON cr.guardian_user_id = u.user_id
 JOIN Services s ON s.is_active = 1
 WHERE u.phone = '0901000004'
 LIMIT 1;
+
+-- 8. Sample Completed Bookings & Reviews
+INSERT IGNORE INTO Bookings (
+    booking_code, booking_mode, creator_user_id, payer_user_id, recipient_id, service_id,
+    caregiver_id, start_time, end_time, pickup_address, pickup_lat, pickup_lng,
+    total_amount, payment_method, payment_status, booking_status
+)
+SELECT
+    'CN-DONE-001', 'SCHEDULED', u.user_id, u.user_id, cr.recipient_id, s.service_id,
+    cg.user_id, DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_ADD(DATE_SUB(NOW(), INTERVAL 5 DAY), INTERVAL s.duration_hours HOUR),
+    cr.address, cr.lat, cr.lng,
+    s.base_price, 'PAY_NOW', 'PAID', 'COMPLETED'
+FROM Users u
+JOIN CareRecipients cr ON cr.elderly_user_id = u.user_id
+JOIN Services s ON s.is_active = 1
+JOIN Users cg ON cg.phone = '0901000003'
+WHERE u.phone = '0901000005'
+LIMIT 1;
+
+INSERT IGNORE INTO Reviews (booking_id, customer_user_id, caregiver_id, rating, comment)
+SELECT b.booking_id, b.creator_user_id, b.caregiver_id, 5, 'Điều dưỡng Mai rất tận tâm, chu đáo và đúng giờ.'
+FROM Bookings b
+WHERE b.booking_code = 'CN-DONE-001'
+  AND NOT EXISTS (SELECT 1 FROM Reviews r WHERE r.booking_id = b.booking_id);

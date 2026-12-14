@@ -20,6 +20,7 @@ public class Caregiver implements Serializable {
     private String licenseNumber;
     private String licenseFileUrl;
     private LocalDate licenseExpiryDate;
+    private String contractType;
     private String baseAddress;
     private double baseLat;
     private double baseLng;
@@ -98,6 +99,14 @@ public class Caregiver implements Serializable {
 
     public void setLicenseExpiryDate(LocalDate licenseExpiryDate) {
         this.licenseExpiryDate = licenseExpiryDate;
+    }
+
+    public String getContractType() {
+        return contractType;
+    }
+
+    public void setContractType(String contractType) {
+        this.contractType = contractType;
     }
 
     public String getBaseAddress() {

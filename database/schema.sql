@@ -33,6 +33,7 @@ DROP TABLE IF EXISTS HealthDailyLogs;
 DROP TABLE IF EXISTS CareRecipients;
 DROP TABLE IF EXISTS SystemRules;
 DROP TABLE IF EXISTS Users;
+DROP TABLE IF EXISTS CaregiverCertificates;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -183,6 +184,7 @@ CREATE TABLE Caregivers (
     license_number       VARCHAR(50)    NULL,
     license_file_url     VARCHAR(255)   NULL,
     license_expiry_date  DATE           NOT NULL,
+    contract_type        VARCHAR(30)    NOT NULL DEFAULT 'LABOR_CONTRACT',
     base_address         VARCHAR(255)   NOT NULL,
     base_lat             DECIMAL(10,7)  NOT NULL,
     base_lng             DECIMAL(10,7)  NOT NULL,
@@ -206,7 +208,9 @@ CREATE TABLE Caregivers (
     CONSTRAINT chk_caregiver_rating
         CHECK (rating_avg >= 0.00 AND rating_avg <= 5.00),
     CONSTRAINT chk_caregiver_reviews
-        CHECK (total_reviews >= 0)
+        CHECK (total_reviews >= 0),
+    CONSTRAINT chk_caregiver_contract_type
+        CHECK (contract_type IN ('LABOR_CONTRACT', 'COLLABORATOR_CONTRACT'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Services (
@@ -256,6 +260,18 @@ CREATE TABLE CaregiverServices (
     CONSTRAINT fk_cs_service
         FOREIGN KEY (service_id) REFERENCES Services(service_id)
         ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE CaregiverCertificates (
+    certificate_id  INT           AUTO_INCREMENT PRIMARY KEY,
+    caregiver_id    INT           NOT NULL,
+    file_url        VARCHAR(255)  NOT NULL,
+    expiry_date     DATE          NOT NULL,
+    created_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_caregiver_cert_caregiver
+        FOREIGN KEY (caregiver_id) REFERENCES Caregivers(caregiver_id)
+        ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================

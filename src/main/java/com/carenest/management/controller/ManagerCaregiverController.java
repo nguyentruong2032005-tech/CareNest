@@ -101,29 +101,52 @@ public class ManagerCaregiverController extends HttpServlet {
             cg.setBio(request.getParameter("bio"));
             cg.setExperienceYears(Integer.parseInt(request.getParameter("experienceYears")));
             cg.setLicenseNumber(request.getParameter("licenseNumber"));
-            String uploadedUrl = saveCertificateFile(request);
+            String contractType = request.getParameter("contractType");
+            cg.setContractType("COLLABORATOR_CONTRACT".equals(contractType) ? "COLLABORATOR_CONTRACT" : "LABOR_CONTRACT");
+
+            List<String[]> certificates = new ArrayList<>();
             if ("update".equals(action)) {
-                List<String> combined = new ArrayList<>();
                 String[] kept = request.getParameterValues("keptLicenseFiles");
+                String[] keptExpiries = request.getParameterValues("keptLicenseExpiryDates");
                 if (kept != null) {
-                    for (String k : kept) {
-                        if (k != null && !k.isBlank()) {
-                            combined.add(k.trim());
+                    for (int i = 0; i < kept.length; i++) {
+                        if (kept[i] != null && !kept[i].isBlank()) {
+                            String exp = (keptExpiries != null && i < keptExpiries.length && keptExpiries[i] != null && !keptExpiries[i].isBlank())
+                                    ? keptExpiries[i].trim()
+                                    : LocalDate.now().plusYears(1).toString();
+                            certificates.add(new String[]{kept[i].trim(), exp});
                         }
                     }
                 }
-                if (uploadedUrl != null && !uploadedUrl.isBlank()) {
-                    for (String u : uploadedUrl.split("\\|")) {
-                        if (!u.isBlank()) {
-                            combined.add(u.trim());
-                        }
-                    }
-                }
-                cg.setLicenseFileUrl(String.join("|", combined));
-            } else if (uploadedUrl != null) {
-                cg.setLicenseFileUrl(uploadedUrl);
             }
-            cg.setLicenseExpiryDate(LocalDate.parse(request.getParameter("licenseExpiryDate")));
+
+            List<String> newUrls = saveCertificateFiles(request);
+            String[] newExpiries = request.getParameterValues("licenseExpiryDates");
+            for (int i = 0; i < newUrls.size(); i++) {
+                String exp = (newExpiries != null && i < newExpiries.length && newExpiries[i] != null && !newExpiries[i].isBlank())
+                        ? newExpiries[i].trim()
+                        : LocalDate.now().plusYears(1).toString();
+                certificates.add(new String[]{newUrls.get(i), exp});
+            }
+
+            List<String> allUrls = new ArrayList<>();
+            LocalDate earliestExpiry = null;
+            for (String[] cert : certificates) {
+                allUrls.add(cert[0]);
+                LocalDate d = LocalDate.parse(cert[1]);
+                if (earliestExpiry == null || d.isBefore(earliestExpiry)) {
+                    earliestExpiry = d;
+                }
+            }
+            cg.setLicenseFileUrl(allUrls.isEmpty() ? null : String.join("|", allUrls));
+            String fallbackExpiry = request.getParameter("licenseExpiryDate");
+            if (earliestExpiry != null) {
+                cg.setLicenseExpiryDate(earliestExpiry);
+            } else if (fallbackExpiry != null && !fallbackExpiry.isBlank()) {
+                cg.setLicenseExpiryDate(LocalDate.parse(fallbackExpiry));
+            } else {
+                cg.setLicenseExpiryDate(LocalDate.now().plusYears(1));
+            }
             cg.setBaseAddress(request.getParameter("baseAddress"));
             String latStr = request.getParameter("baseLat");
             String lngStr = request.getParameter("baseLng");
@@ -132,13 +155,13 @@ public class ManagerCaregiverController extends HttpServlet {
 
             if ("update".equals(action)) {
                 user.setUserId(Integer.parseInt(request.getParameter("caregiverId")));
-                caregiverDAO.updateCaregiverAccount(user, cg, serviceIds, hasPassword);
-                response.sendRedirect(request.getContextPath() + "/manager/caregivers?updated=1");
+                caregiverDAO.updateCaregiverAccount(user, cg, serviceIds, hasPassword, certificates);
+                response.sendRedirect(request.getContextPath() + "/manager/accounts?tab=caregiver&updated=1");
                 return;
             }
 
-            caregiverDAO.createCaregiverAccount(user, cg, serviceIds);
-            response.sendRedirect(request.getContextPath() + "/manager/caregivers?created=1");
+            caregiverDAO.createCaregiverAccount(user, cg, serviceIds, certificates);
+            response.sendRedirect(request.getContextPath() + "/manager/accounts?tab=caregiver&created=1");
         } catch (SQLException | IllegalArgumentException e) {
             throw new ServletException("Failed to manage caregiver account", e);
         }
@@ -156,16 +179,16 @@ public class ManagerCaregiverController extends HttpServlet {
         return ids;
     }
 
-    private String saveCertificateFile(HttpServletRequest request) throws IOException, ServletException {
+    private List<String> saveCertificateFiles(HttpServletRequest request) throws IOException, ServletException {
+        List<String> savedUrls = new ArrayList<>();
         String uploadDir = request.getServletContext().getRealPath("/uploads/certificates");
         if (uploadDir == null) {
-            return null;
+            return savedUrls;
         }
         File dir = new File(uploadDir);
         if (!dir.exists()) {
             dir.mkdirs();
         }
-        List<String> savedUrls = new ArrayList<>();
         for (Part filePart : request.getParts()) {
             String fieldName = filePart.getName();
             if ((!"licenseFiles".equals(fieldName) && !"licenseFile".equals(fieldName)) || filePart.getSize() <= 0) {
@@ -176,6 +199,6 @@ public class ManagerCaregiverController extends HttpServlet {
             filePart.write(uploadDir + File.separator + safeName);
             savedUrls.add("/uploads/certificates/" + safeName);
         }
-        return savedUrls.isEmpty() ? null : String.join("|", savedUrls);
+        return savedUrls;
     }
 }

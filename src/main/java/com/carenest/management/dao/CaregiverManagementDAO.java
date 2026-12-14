@@ -20,16 +20,21 @@ import java.util.Map;
  */
 public class CaregiverManagementDAO {
 
-    /**
-     * Creates a new Caregiver account (Users + Caregivers + CaregiverServices) in a single transaction.
-     */
     public int createCaregiverAccount(User user, Caregiver caregiver, List<Integer> serviceIds) throws SQLException {
+        return createCaregiverAccount(user, caregiver, serviceIds, null);
+    }
+
+    /**
+     * Creates a new Caregiver account (Users + Caregivers + CaregiverServices + CaregiverCertificates) in a single transaction.
+     */
+    public int createCaregiverAccount(User user, Caregiver caregiver, List<Integer> serviceIds, List<String[]> certificates) throws SQLException {
         String insertUserSql = "INSERT INTO Users (phone, email, password_hash, full_name, role, status) "
                 + "VALUES (?, ?, ?, ?, 'CAREGIVER', 'ACTIVE')";
         String insertCaregiverSql = "INSERT INTO Caregivers (caregiver_id, gender, age, bio, experience_years, license_number, license_file_url, "
-                + "license_expiry_date, base_address, base_lat, base_lng, is_available) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)";
+                + "license_expiry_date, contract_type, base_address, base_lat, base_lng, is_available) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)";
         String insertCsSql = "INSERT INTO CaregiverServices (caregiver_id, service_id) VALUES (?, ?)";
+        String insertCertSql = "INSERT INTO CaregiverCertificates (caregiver_id, file_url, expiry_date) VALUES (?, ?, ?)";
 
         try (Connection conn = DbContext.getConnection()) {
             conn.setAutoCommit(false);
@@ -62,10 +67,23 @@ public class CaregiverManagementDAO {
                     psCg.setString(6, caregiver.getLicenseNumber());
                     psCg.setString(7, caregiver.getLicenseFileUrl());
                     psCg.setDate(8, Date.valueOf(caregiver.getLicenseExpiryDate()));
-                    psCg.setString(9, caregiver.getBaseAddress());
-                    psCg.setDouble(10, caregiver.getBaseLat());
-                    psCg.setDouble(11, caregiver.getBaseLng());
+                    psCg.setString(9, caregiver.getContractType() != null ? caregiver.getContractType() : "LABOR_CONTRACT");
+                    psCg.setString(10, caregiver.getBaseAddress());
+                    psCg.setDouble(11, caregiver.getBaseLat());
+                    psCg.setDouble(12, caregiver.getBaseLng());
                     psCg.executeUpdate();
+                }
+
+                if (certificates != null && !certificates.isEmpty()) {
+                    try (PreparedStatement psCert = conn.prepareStatement(insertCertSql)) {
+                        for (String[] cert : certificates) {
+                            psCert.setInt(1, userId);
+                            psCert.setString(2, cert[0]);
+                            psCert.setDate(3, Date.valueOf(cert[1]));
+                            psCert.addBatch();
+                        }
+                        psCert.executeBatch();
+                    }
                 }
 
                 if (serviceIds != null && !serviceIds.isEmpty()) {
@@ -122,13 +140,20 @@ public class CaregiverManagementDAO {
 
     public void updateCaregiverAccount(User user, Caregiver caregiver, List<Integer> serviceIds, boolean updatePassword)
             throws SQLException {
+        updateCaregiverAccount(user, caregiver, serviceIds, updatePassword, null);
+    }
+
+    public void updateCaregiverAccount(User user, Caregiver caregiver, List<Integer> serviceIds, boolean updatePassword, List<String[]> certificates)
+            throws SQLException {
         String updateUserSql = updatePassword
                 ? "UPDATE Users SET full_name = ?, phone = ?, email = ?, password_hash = ? WHERE user_id = ?"
                 : "UPDATE Users SET full_name = ?, phone = ?, email = ? WHERE user_id = ?";
         String updateCgSql = "UPDATE Caregivers SET gender = ?, age = ?, bio = ?, experience_years = ?, "
-                + "license_number = ?, license_file_url = ?, license_expiry_date = ?, base_address = ? WHERE caregiver_id = ?";
+                + "license_number = ?, license_file_url = ?, license_expiry_date = ?, contract_type = ?, base_address = ? WHERE caregiver_id = ?";
         String deleteCsSql = "DELETE FROM CaregiverServices WHERE caregiver_id = ?";
         String insertCsSql = "INSERT INTO CaregiverServices (caregiver_id, service_id) VALUES (?, ?)";
+        String deleteCertSql = "DELETE FROM CaregiverCertificates WHERE caregiver_id = ?";
+        String insertCertSql = "INSERT INTO CaregiverCertificates (caregiver_id, file_url, expiry_date) VALUES (?, ?, ?)";
 
         try (Connection conn = DbContext.getConnection()) {
             conn.setAutoCommit(false);
@@ -158,9 +183,26 @@ public class CaregiverManagementDAO {
                     psCg.setString(5, caregiver.getLicenseNumber());
                     psCg.setString(6, caregiver.getLicenseFileUrl());
                     psCg.setDate(7, Date.valueOf(caregiver.getLicenseExpiryDate()));
-                    psCg.setString(8, caregiver.getBaseAddress());
-                    psCg.setInt(9, user.getUserId());
+                    psCg.setString(8, caregiver.getContractType() != null ? caregiver.getContractType() : "LABOR_CONTRACT");
+                    psCg.setString(9, caregiver.getBaseAddress());
+                    psCg.setInt(10, user.getUserId());
                     psCg.executeUpdate();
+                }
+
+                try (PreparedStatement psDelCert = conn.prepareStatement(deleteCertSql)) {
+                    psDelCert.setInt(1, user.getUserId());
+                    psDelCert.executeUpdate();
+                }
+                if (certificates != null && !certificates.isEmpty()) {
+                    try (PreparedStatement psInsCert = conn.prepareStatement(insertCertSql)) {
+                        for (String[] cert : certificates) {
+                            psInsCert.setInt(1, user.getUserId());
+                            psInsCert.setString(2, cert[0]);
+                            psInsCert.setDate(3, Date.valueOf(cert[1]));
+                            psInsCert.addBatch();
+                        }
+                        psInsCert.executeBatch();
+                    }
                 }
 
                 try (PreparedStatement psDel = conn.prepareStatement(deleteCsSql)) {
@@ -218,8 +260,14 @@ public class CaregiverManagementDAO {
     }
 
     public List<Map<String, Object>> getAllCaregiversSummary() throws SQLException {
-        String sql = "SELECT u.user_id, u.full_name, u.phone, u.email, u.status AS account_status, c.gender, c.age, c.bio, "
-                + "c.experience_years, c.license_number, c.license_file_url, c.license_expiry_date, c.base_address, "
+        return searchCaregivers(null, null, null, null);
+    }
+
+    public List<Map<String, Object>> searchCaregivers(String keyword, String status, String contractType, Integer serviceId)
+            throws SQLException {
+        StringBuilder sql = new StringBuilder(
+                "SELECT u.user_id, u.full_name, u.phone, u.email, u.status AS account_status, c.gender, c.age, c.bio, "
+                + "c.experience_years, c.license_number, c.license_file_url, c.license_expiry_date, c.contract_type, c.base_address, "
                 + "c.is_available, c.rating_avg, c.total_reviews, "
                 + "GROUP_CONCAT(s.service_name SEPARATOR ', ') AS services, "
                 + "GROUP_CONCAT(cs.service_id SEPARATOR ',') AS service_ids "
@@ -227,37 +275,89 @@ public class CaregiverManagementDAO {
                 + "JOIN Caregivers c ON u.user_id = c.caregiver_id "
                 + "LEFT JOIN CaregiverServices cs ON c.caregiver_id = cs.caregiver_id "
                 + "LEFT JOIN Services s ON cs.service_id = s.service_id "
-                + "WHERE u.role = 'CAREGIVER' "
-                + "GROUP BY u.user_id, u.full_name, u.phone, u.email, u.status, c.gender, c.age, c.bio, "
-                + "c.experience_years, c.license_number, c.license_file_url, c.license_expiry_date, c.base_address, "
+                + "WHERE u.role = 'CAREGIVER' ");
+
+        List<Object> params = new ArrayList<>();
+        if (keyword != null && !keyword.isBlank()) {
+            sql.append("AND (u.full_name LIKE ? OR u.phone LIKE ? OR u.email LIKE ?) ");
+            String kw = "%" + keyword.trim() + "%";
+            params.add(kw);
+            params.add(kw);
+            params.add(kw);
+        }
+        if (status != null && !status.isBlank()) {
+            sql.append("AND u.status = ? ");
+            params.add(status.trim());
+        }
+        if (contractType != null && !contractType.isBlank()) {
+            sql.append("AND c.contract_type = ? ");
+            params.add(contractType.trim());
+        }
+        if (serviceId != null) {
+            sql.append("AND EXISTS (SELECT 1 FROM CaregiverServices cs2 WHERE cs2.caregiver_id = c.caregiver_id AND cs2.service_id = ?) ");
+            params.add(serviceId);
+        }
+
+        sql.append("GROUP BY u.user_id, u.full_name, u.phone, u.email, u.status, c.gender, c.age, c.bio, "
+                + "c.experience_years, c.license_number, c.license_file_url, c.license_expiry_date, c.contract_type, c.base_address, "
                 + "c.is_available, c.rating_avg, c.total_reviews "
-                + "ORDER BY u.user_id DESC";
+                + "ORDER BY u.user_id DESC");
+
         List<Map<String, Object>> list = new ArrayList<>();
-        try (Connection conn = DbContext.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                Map<String, Object> row = new HashMap<>();
-                row.put("caregiverId", rs.getInt("user_id"));
-                row.put("fullName", rs.getString("full_name"));
-                row.put("phone", rs.getString("phone"));
-                row.put("email", rs.getString("email"));
-                row.put("accountStatus", rs.getString("account_status"));
-                row.put("gender", rs.getString("gender"));
-                row.put("age", rs.getObject("age"));
-                row.put("bio", rs.getString("bio"));
-                row.put("experienceYears", rs.getInt("experience_years"));
-                row.put("licenseNumber", rs.getString("license_number"));
-                row.put("licenseFileUrl", rs.getString("license_file_url"));
-                Date expiry = rs.getDate("license_expiry_date");
-                row.put("licenseExpiryDate", expiry != null ? expiry.toString() : "");
-                row.put("baseAddress", rs.getString("base_address"));
-                row.put("available", rs.getBoolean("is_available"));
-                row.put("ratingAvg", rs.getBigDecimal("rating_avg"));
-                row.put("totalReviews", rs.getInt("total_reviews"));
-                row.put("services", rs.getString("services"));
-                row.put("serviceIds", rs.getString("service_ids"));
-                list.add(row);
+        Map<Integer, Map<String, Object>> byId = new HashMap<>();
+        try (Connection conn = DbContext.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+                for (int i = 0; i < params.size(); i++) {
+                    ps.setObject(i + 1, params.get(i));
+                }
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        Map<String, Object> row = new HashMap<>();
+                        int cgId = rs.getInt("user_id");
+                        row.put("caregiverId", cgId);
+                        row.put("fullName", rs.getString("full_name"));
+                        row.put("phone", rs.getString("phone"));
+                        row.put("email", rs.getString("email"));
+                        row.put("accountStatus", rs.getString("account_status"));
+                        row.put("gender", rs.getString("gender"));
+                        row.put("age", rs.getObject("age"));
+                        row.put("bio", rs.getString("bio"));
+                        row.put("experienceYears", rs.getInt("experience_years"));
+                        row.put("licenseNumber", rs.getString("license_number"));
+                        row.put("licenseFileUrl", rs.getString("license_file_url"));
+                        Date expiry = rs.getDate("license_expiry_date");
+                        row.put("licenseExpiryDate", expiry != null ? expiry.toString() : "");
+                        row.put("contractType", rs.getString("contract_type"));
+                        row.put("baseAddress", rs.getString("base_address"));
+                        row.put("available", rs.getBoolean("is_available"));
+                        row.put("ratingAvg", rs.getBigDecimal("rating_avg"));
+                        row.put("totalReviews", rs.getInt("total_reviews"));
+                        row.put("services", rs.getString("services"));
+                        row.put("serviceIds", rs.getString("service_ids"));
+                        row.put("certificateEntries", "");
+                        list.add(row);
+                        byId.put(cgId, row);
+                    }
+                }
+            }
+
+            if (!byId.isEmpty()) {
+                String certSql = "SELECT caregiver_id, file_url, expiry_date FROM CaregiverCertificates ORDER BY certificate_id ASC";
+                Map<Integer, List<String>> certMap = new HashMap<>();
+                try (PreparedStatement psCert = conn.prepareStatement(certSql);
+                     ResultSet rsCert = psCert.executeQuery()) {
+                    while (rsCert.next()) {
+                        int cgId = rsCert.getInt("caregiver_id");
+                        if (!byId.containsKey(cgId)) continue;
+                        String url = rsCert.getString("file_url");
+                        Date exp = rsCert.getDate("expiry_date");
+                        certMap.computeIfAbsent(cgId, k -> new ArrayList<>())
+                               .add(url + "::" + (exp != null ? exp.toString() : ""));
+                    }
+                }
+                for (Map.Entry<Integer, List<String>> e : certMap.entrySet()) {
+                    byId.get(e.getKey()).put("certificateEntries", String.join("|", e.getValue()));
+                }
             }
         }
         return list;

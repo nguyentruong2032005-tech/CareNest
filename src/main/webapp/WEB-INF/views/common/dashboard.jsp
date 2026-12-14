@@ -71,13 +71,22 @@
       </c:if>
 
       <c:if test="${sessionScope.currentUser.role == 'FAMILY'}">
-        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+        <a href="${pageContext.request.contextPath}/family/recipients"
+           class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand-500 hover:shadow-md transition block">
           <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-lg mb-3">
             <i class="fa-solid fa-people-roof"></i>
           </div>
           <h3 class="font-bold text-slate-900">Hồ sơ gia đình &amp; Đặt hộ (UC-05/12)</h3>
           <p class="text-xs text-slate-600 mt-1">Quản lý hồ sơ người thân phụ thuộc, theo dõi từ xa và thanh toán Family Pay.</p>
-        </div>
+        </a>
+        <a href="${pageContext.request.contextPath}/family/sos"
+           class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-rose-400 hover:shadow-md transition block">
+          <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-3">
+            <i class="fa-solid fa-heart-pulse"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Giám sát Smartwatch &amp; SOS Gia đình</h3>
+          <p class="text-xs text-slate-600 mt-1">Xem nhịp tim, SpO2 thời gian thực và xử lý cảnh báo SOS Tầng 2 của người thân.</p>
+        </a>
       </c:if>
 
       <c:if test="${sessionScope.currentUser.role == 'CAREGIVER'}">

@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="vi">
@@ -49,7 +49,7 @@
         <div class="rounded-2xl bg-sky-50 border border-sky-200 px-5 py-4 text-sky-900 flex items-center gap-3">
           <i class="fa-regular fa-clock text-2xl text-sky-600"></i>
           <div>
-            <h2 class="text-base font-extrabold">Đơn Đặt trước đã lên Chợ đơn Điều dưỡng!</h2>
+            <h2 class="text-base font-extrabold">Đơn Đặt trước đã lên Danh sách đơn Điều dưỡng!</h2>
             <p class="text-xs text-sky-800 mt-0.5">Điều dưỡng sẽ chủ động xem lịch và nhận đơn. Nếu tới giờ hẹn vẫn chưa có người nhận, hệ thống sẽ tự động quét như Đặt ngay.</p>
           </div>
         </div>

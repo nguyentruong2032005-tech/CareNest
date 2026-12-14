@@ -20,7 +20,7 @@ public class ServiceDAO {
     }
 
     public List<Service> getAllServices() throws SQLException {
-        return queryServices("SELECT * FROM Services ORDER BY service_type, service_name", null);
+        return queryServices("SELECT * FROM Services ORDER BY service_type ASC, service_id ASC", null);
     }
 
     public List<Service> getServicesByType(String serviceType) throws SQLException {

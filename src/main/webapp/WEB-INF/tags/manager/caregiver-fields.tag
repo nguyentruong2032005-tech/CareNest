@@ -66,7 +66,7 @@
   </div>
   <div class="sm:col-span-2 lg:col-span-3">
     <label for="${prefix}BaseAddress" class="block text-sm font-semibold text-slate-600 mb-1">Địa chỉ làm việc <span class="text-red-500">*</span></label>
-    <input id="${prefix}BaseAddress" type="text" name="baseAddress" required placeholder="VD: Quận 1, TP. Hồ Chí Minh" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+    <input id="${prefix}BaseAddress" type="text" name="baseAddress" required placeholder="VD: Hà Nội" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
   </div>
 </div>
 <div>

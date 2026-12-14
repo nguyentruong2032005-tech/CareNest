@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="vi">
@@ -12,7 +12,7 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-6">
     <div>
       <h1 class="text-2xl font-extrabold text-slate-900">Đặt dịch vụ chăm sóc</h1>
-      <p class="text-sm text-slate-500">Chọn <strong>Đặt ngay</strong> để quét Điều dưỡng đang rảnh quanh bạn hoặc <strong>Đặt trước</strong> để đăng lịch lên Chợ đơn.</p>
+      <p class="text-sm text-slate-500">Chọn <strong>Đặt ngay</strong> để quét Điều dưỡng đang rảnh quanh bạn hoặc <strong>Đặt trước</strong> để đăng lịch lên Danh sách đơn.</p>
     </div>
 
     <c:if test="${not empty error}">
@@ -58,7 +58,7 @@
               <div class="text-sm font-extrabold text-slate-900">
                 <i class="fa-regular fa-calendar-check text-brand-600 mr-1"></i> Đặt trước (Theo lịch hẹn)
               </div>
-              <div class="text-xs text-slate-600 mt-0.5">Đăng lịch lên Chợ đơn để Điều dưỡng chủ động nhận; đến giờ chưa có người nhận sẽ tự động quét.</div>
+              <div class="text-xs text-slate-600 mt-0.5">Đăng lịch lên Danh sách đơn để Điều dưỡng chủ động nhận; đến giờ chưa có người nhận sẽ tự động quét.</div>
             </div>
           </label>
         </div>
@@ -106,68 +106,77 @@
             </div>
           </c:when>
           <c:otherwise>
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                <label class="block text-sm font-semibold text-slate-700">Địa chỉ chăm sóc</label>
-                <div class="flex items-center gap-3">
-                  <button type="button" onclick="captureBookingGps()"
-                          class="text-xs font-bold text-brand-700 hover:text-brand-800 inline-flex items-center gap-1">
-                    <i class="fa-solid fa-location-crosshairs"></i> Lấy GPS hiện tại
-                  </button>
+            <div class="sm:col-span-2 grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-4 items-end">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label class="block text-sm font-semibold text-slate-700">Địa chỉ chăm sóc</label>
+                  <div class="flex items-center gap-3">
+                    <button type="button" onclick="captureBookingGps()"
+                            class="text-xs font-bold text-brand-700 hover:text-brand-800 inline-flex items-center gap-1">
+                      <i class="fa-solid fa-location-crosshairs"></i> Lấy GPS hiện tại
+                    </button>
+                  </div>
+                </div>
+                <input type="text" id="pickupAddressInput" name="pickupAddress" required
+                       value="${selfRecipient != null ? selfRecipient.address : ''}"
+                       placeholder="Nhập địa chỉ chăm sóc..."
+                       onchange="geocodeBookingAddress()"
+                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
+                <input type="hidden" id="bookingPickupLat" name="pickupLat" value="" />
+                <input type="hidden" id="bookingPickupLng" name="pickupLng" value="" />
+                <div id="bookingGpsHint" class="text-[11px] text-slate-500 mt-1 hidden"></div>
+              </div>
+              <div>
+                <div id="scheduledTimeWrapper" class="hidden">
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Thời gian bắt đầu (Đặt trước)</label>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <input type="date" id="startDateInput" onchange="updateHourOptions(); syncStartTime();"
+                           class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
+                    <select id="startHourInput" onchange="syncStartTime()"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                      <option value="">-- Chọn giờ --</option>
+                    </select>
+                  </div>
+                  <input type="hidden" id="startTimeHidden" name="startTime" />
+                </div>
+                <div id="instantTimeHint" class="flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 min-h-[42px] text-xs text-slate-600">
+                  <i class="fa-solid fa-bolt text-brand-600 shrink-0"></i>
+                  <span><strong>Bắt đầu ngay lúc này</strong> — Hệ thống sẽ tự động tìm điều dưỡng gần bạn nhất.</span>
                 </div>
               </div>
-              <input type="text" id="pickupAddressInput" name="pickupAddress" required
-                     value="${selfRecipient != null ? selfRecipient.address : ''}"
-                     placeholder="Nhập địa chỉ chăm sóc..."
-                     onchange="geocodeBookingAddress()"
-                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
-              <input type="hidden" id="bookingPickupLat" name="pickupLat" value="" />
-              <input type="hidden" id="bookingPickupLng" name="pickupLng" value="" />
-              <div id="bookingGpsHint" class="text-[11px] text-slate-500 mt-1 hidden"></div>
             </div>
           </c:otherwise>
         </c:choose>
 
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Danh mục</label>
-          <select id="categoryFilter" onchange="filterServices()"
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-            <option value="">-- Tất cả danh mục --</option>
-            <c:forEach var="cat" items="${categories}">
-              <option value="${cat}">${cat}</option>
-            </c:forEach>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Gói dịch vụ chăm sóc</label>
-          <select id="serviceSelect" name="serviceId" required onchange="updateBookingSummary()"
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-            <option value="">-- Chọn dịch vụ --</option>
-            <c:forEach var="s" items="${services}">
-              <option value="${s.serviceId}" data-type="${s.serviceType}" data-price="${s.basePrice}" data-duration="${s.durationHours}">
-                ${s.serviceName} (${s.durationHours} giờ - ${s.basePrice} VNĐ)
-              </option>
-            </c:forEach>
-          </select>
-        </div>
-
-        <div id="scheduledTimeWrapper" class="hidden">
-          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Thời gian bắt đầu (Đặt trước)</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <input type="date" id="startDateInput" onchange="updateHourOptions(); syncStartTime();"
-                   class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
-            <select id="startHourInput" onchange="syncStartTime()"
-                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-              <option value="">-- Chọn giờ --</option>
+        <div class="sm:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Danh mục</label>
+            <select id="categoryFilter" onchange="filterServices()"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+              <option value="">-- Tất cả danh mục --</option>
+              <c:forEach var="cat" items="${categories}">
+                <option value="${cat}">${cat}</option>
+              </c:forEach>
             </select>
           </div>
-          <input type="hidden" id="startTimeHidden" name="startTime" />
-        </div>
 
-        <div id="instantTimeHint" class="rounded-2xl bg-amber-50/70 border border-amber-200 px-4 py-3 text-xs text-amber-900 flex items-center gap-2.5">
-          <i class="fa-solid fa-radar text-amber-600 text-base"></i>
-          <span>Thời gian bắt đầu: <strong>Ngay lúc này</strong> — Hệ thống sẽ tìm kiếm Điều dưỡng đang sẵn sàng.</span>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Gói dịch vụ chăm sóc</label>
+            <select id="serviceSelect" name="serviceId" required onchange="updateBookingSummary()"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+              <option value="">-- Chọn dịch vụ --</option>
+              <c:forEach var="s" items="${services}">
+                <option value="${s.serviceId}" data-type="${s.serviceType}" data-price="${s.basePrice}" data-duration="${s.durationHours}" data-desc="<c:out value='${s.description}'/>">
+                  ${s.serviceName} (${s.durationHours} giờ - ${s.basePrice} VNĐ)
+                </option>
+              </c:forEach>
+            </select>
+          </div>
+
+          <div id="serviceDescriptionBox" class="hidden col-span-full rounded-xl bg-brand-50/70 border border-brand-200 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+            <span class="font-semibold text-brand-700"><i class="fa-solid fa-circle-info mr-1"></i>Mô tả dịch vụ:</span>
+            <span id="serviceDescriptionText"></span>
+          </div>
         </div>
 
         <div id="bookingMapWrap" class="hidden sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
@@ -309,10 +318,18 @@
       const opt = select.options[select.selectedIndex];
       const totalEl = document.getElementById('summaryTotalAmount');
       const durEl = document.getElementById('summaryDuration');
+      const descBox = document.getElementById('serviceDescriptionBox');
+      const descText = document.getElementById('serviceDescriptionText');
       if (!opt || !opt.value) {
         totalEl.textContent = '0 VNĐ';
         durEl.textContent = 'Vui lòng chọn gói dịch vụ';
+        if (descBox) descBox.classList.add('hidden');
         return;
+      }
+      if (descBox && descText) {
+        const desc = opt.dataset.desc || '';
+        descText.textContent = desc;
+        descBox.classList.toggle('hidden', !desc);
       }
       const catSelect = document.getElementById('categoryFilter');
       if (catSelect && opt.dataset.type && catSelect.value !== opt.dataset.type) {

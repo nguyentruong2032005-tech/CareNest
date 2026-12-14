@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
@@ -208,7 +208,7 @@
         <i class="fa-solid fa-briefcase-medical mr-1.5"></i>Ca được phân công
       </button>
       <button type="button" onclick="switchShiftTab('open', this)" class="shift-tab px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900">
-        <i class="fa-regular fa-calendar-check mr-1.5"></i>Chợ đơn (${openScheduledJobs.size()})
+        <i class="fa-regular fa-calendar-check mr-1.5"></i>Danh sách đơn (${openScheduledJobs.size()})
       </button>
       <button type="button" onclick="switchShiftTab('history', this)" class="shift-tab px-4 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900">
         <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>Lịch sử
@@ -222,7 +222,7 @@
           <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center shadow-sm">
             <i class="fa-regular fa-calendar-xmark text-4xl text-slate-300 mb-3"></i>
             <h2 class="text-lg font-bold text-slate-700">Bạn chưa nhận ca làm việc nào</h2>
-            <p class="text-sm text-slate-500 mt-1">Bật Online để được quét đơn Đặt ngay hoặc vào tab Chợ đơn để nhận lịch Đặt trước.</p>
+            <p class="text-sm text-slate-500 mt-1">Bật Online để được quét đơn Đặt ngay hoặc vào tab Danh sách đơn để nhận lịch Đặt trước.</p>
           </div>
         </c:when>
         <c:otherwise>
@@ -368,13 +368,13 @@
       </c:choose>
     </div>
 
-    <!-- Tab 2: Chợ đơn Đặt trước -->
+    <!-- Tab 2: Danh sách đơn Đặt trước -->
     <div id="tab-open" class="hidden space-y-6">
-      <!-- Chợ đơn Đặt trước (Lịch tương lai) -->
+      <!-- Danh sách đơn Đặt trước (Lịch tương lai) -->
       <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-extrabold text-slate-900">
-            <i class="fa-regular fa-calendar-check text-brand-600 mr-1.5"></i> Chợ đơn Đặt trước (Tương lai)
+            <i class="fa-regular fa-calendar-check text-brand-600 mr-1.5"></i> Danh sách đơn Đặt trước (Tương lai)
           </h2>
           <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">${openScheduledJobs.size()} đơn</span>
         </div>

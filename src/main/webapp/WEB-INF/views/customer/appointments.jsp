@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="vi">
@@ -159,7 +159,7 @@
                       </c:when>
                       <c:when test="${b.bookingStatus == 'WAIT_CAREGIVER_ACCEPT'}">
                         <span class="text-indigo-700 font-medium">
-                          Đơn đã đăng lên Chợ đơn tương lai. Nếu tới giờ bắt đầu chưa có Điều dưỡng nhận, hệ thống sẽ tự động quét.
+                          Đơn đã đăng lên Danh sách đơn tương lai. Nếu tới giờ bắt đầu chưa có Điều dưỡng nhận, hệ thống sẽ tự động quét.
                         </span>
                       </c:when>
                       <c:otherwise>

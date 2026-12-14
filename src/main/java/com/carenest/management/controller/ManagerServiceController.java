@@ -45,7 +45,7 @@ public class ManagerServiceController extends HttpServlet {
             if ("create_category".equals(action)) {
                 String newCategory = request.getParameter("categoryName");
                 if (newCategory != null && !newCategory.isBlank()) {
-                    String normalized = newCategory.trim().toUpperCase().replaceAll("\\s+", "_");
+                    String normalized = newCategory.trim().replaceAll("\\s+", "_");
                     getCustomCategories(request.getServletContext()).add(normalized);
                 }
                 response.sendRedirect(request.getContextPath() + "/manager/services?catSuccess=1");
@@ -55,7 +55,7 @@ public class ManagerServiceController extends HttpServlet {
                 String oldName = request.getParameter("oldCategoryName");
                 String newName = request.getParameter("newCategoryName");
                 if (oldName != null && newName != null && !newName.isBlank()) {
-                    String normalizedNew = newName.trim().toUpperCase().replaceAll("\\s+", "_");
+                    String normalizedNew = newName.trim().replaceAll("\\s+", "_");
                     serviceDAO.renameCategory(oldName, normalizedNew);
                     Set<String> custom = getCustomCategories(request.getServletContext());
                     if (custom.remove(oldName)) {
@@ -123,8 +123,6 @@ public class ManagerServiceController extends HttpServlet {
 
     private Set<String> getAvailableCategories(ServletContext ctx) throws SQLException {
         Set<String> categories = new LinkedHashSet<>();
-        categories.add("HOME_CARE");
-        categories.add("MEDICAL_ESCORT");
         categories.addAll(serviceDAO.getDistinctCategories());
         categories.addAll(getCustomCategories(ctx));
         return categories;

@@ -21,6 +21,10 @@
             <i class="fa-solid fa-house-chimney mr-1"></i> Bảng điều khiển
           </a>
           <c:if test="${sessionScope.currentUser.role == 'FAMILY' or sessionScope.currentUser.role == 'ELDERLY'}">
+            <a href="${pageContext.request.contextPath}/customer/devices"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-box mr-1"></i> Mua thiết bị
+            </a>
             <a href="${pageContext.request.contextPath}/customer/appointments"
                class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
               <i class="fa-solid fa-calendar-check mr-1"></i> Lịch hẹn
@@ -69,6 +73,10 @@
             </a>
           </c:if>
           <c:if test="${sessionScope.currentUser.role == 'STAFF'}">
+            <a href="${pageContext.request.contextPath}/staff/devices"
+               class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+              <i class="fa-solid fa-boxes-stacked mr-1"></i> Kho thiết bị
+            </a>
             <a href="${pageContext.request.contextPath}/staff/sos"
                class="px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition inline-flex items-center gap-1.5">
               <i class="fa-solid fa-triangle-exclamation mr-1"></i> Cảnh báo SOS

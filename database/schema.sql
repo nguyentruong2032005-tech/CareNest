@@ -2,6 +2,7 @@
 -- CareNest - Smart Elderly Home Care Platform (Be-style On-Demand & Scheduled)
 -- MySQL 8.0 / 8.4 LTS Schema (UTF-8 / InnoDB)
 -- Total Tables: 23
+-- Chạy toàn bộ file sẽ xóa dữ liệu cũ. Để nâng cấp kho thiết bị, xem phần cuối file.
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS carenest
@@ -631,7 +632,6 @@ CREATE TABLE Devices (
     device_code     VARCHAR(50)    NOT NULL UNIQUE,
     device_name     VARCHAR(100)   NOT NULL,
     model           VARCHAR(100)   NOT NULL,
-    serial_number   VARCHAR(100)   NOT NULL UNIQUE,
     sale_price      DECIMAL(12,2)  NOT NULL,
     status          VARCHAR(20)    NOT NULL DEFAULT 'AVAILABLE',
     import_date     DATE           NOT NULL DEFAULT (CURRENT_DATE),
@@ -644,7 +644,7 @@ CREATE TABLE Devices (
         FOREIGN KEY (created_by) REFERENCES Users(user_id)
         ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT chk_devices_identity
-        CHECK (CHAR_LENGTH(TRIM(device_code)) > 0 AND CHAR_LENGTH(TRIM(serial_number)) > 0
+        CHECK (CHAR_LENGTH(TRIM(device_code)) > 0
            AND CHAR_LENGTH(TRIM(device_name)) > 0 AND CHAR_LENGTH(TRIM(model)) > 0),
     CONSTRAINT chk_devices_sale_price
         CHECK (sale_price > 0),
@@ -755,3 +755,49 @@ INSERT INTO SystemRules (rule_key, rule_value, description) VALUES
 ('SOS_ELDERLY_TIMEOUT_SEC',   '300',  'Thoi gian cho Elderly xac nhan I am Okay truoc khi bao Family (giay)'),
 ('SOS_FAMILY_TIMEOUT_SEC',    '180',  'Thoi gian cho Family kiem tra truoc khi day len Staff (giay)'),
 ('TREND_CONSECUTIVE_REPORTS', '3',    'So ca bao cao bat thuong lien tiep de canh bao xu huong suc khoe');
+
+-- ============================================================================
+-- NÂNG CẤP KHO THIẾT BỊ TRÊN DATABASE CŨ
+-- Chỉ áp dụng một lần nếu bảng Devices còn cột serial_number.
+-- Tạm dừng nhập kho. Chỉ chọn và chạy từ USE carenest đến UNLOCK TABLES
+-- trong khối bên dưới. Dừng nếu có lỗi SQL. Không chạy phần tạo lại bảng ở trên.
+-- ============================================================================
+/*
+USE carenest;
+
+-- Keep a permanent copy independent of later device changes.
+CREATE TABLE DeviceSerialBackup_20261215 (
+    device_id INT NOT NULL PRIMARY KEY,
+    device_code VARCHAR(50) NOT NULL,
+    serial_number VARCHAR(100) NOT NULL,
+    backed_up_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+LOCK TABLES Devices WRITE, DeviceSerialBackup_20261215 WRITE;
+INSERT INTO DeviceSerialBackup_20261215 (device_id, device_code, serial_number)
+SELECT device_id, device_code, serial_number FROM Devices;
+
+-- Compare every source row to its backup before removing the original column.
+SET @missing_devices = NULL;
+SELECT COUNT(*) INTO @missing_devices
+FROM Devices
+LEFT JOIN DeviceSerialBackup_20261215
+    ON DeviceSerialBackup_20261215.device_id = Devices.device_id
+    AND CAST(DeviceSerialBackup_20261215.device_code AS BINARY) = CAST(Devices.device_code AS BINARY)
+    AND CAST(DeviceSerialBackup_20261215.serial_number AS BINARY) = CAST(Devices.serial_number AS BINARY)
+WHERE DeviceSerialBackup_20261215.device_id IS NULL;
+
+SET @device_migration = IF(@missing_devices = 0,
+    'ALTER TABLE Devices
+        DROP CHECK chk_devices_identity,
+        DROP COLUMN serial_number,
+        ADD CONSTRAINT chk_devices_identity CHECK (
+            CHAR_LENGTH(TRIM(device_code)) > 0 AND CHAR_LENGTH(TRIM(device_name)) > 0
+            AND CHAR_LENGTH(TRIM(model)) > 0
+        )',
+    'SELECT ''Migration stopped. Check the device backup before retrying.'' AS migration_error');
+PREPARE migrate_devices FROM @device_migration;
+EXECUTE migrate_devices;
+DEALLOCATE PREPARE migrate_devices;
+UNLOCK TABLES;
+*/
